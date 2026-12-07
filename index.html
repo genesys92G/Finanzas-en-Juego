@@ -168,6 +168,35 @@ details.recall .scenario{margin:8px 0}
 .fall{position:fixed;top:-40px;z-index:99;pointer-events:none;font-size:30px;animation:fall 2.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.bg,.bg::before,.bg::after,.bg span,.coins,.art,.chip.on,.fall{animation:none!important}}
+
+/* ===== Panel de estudiantes (docente) ===== */
+.tabs{display:flex;gap:10px;margin:22px 4vw 0;flex-wrap:wrap}
+.tab{border:2px solid #ffffff44;background:#0a1022aa;color:#fff;border-radius:999px;padding:.55em 1.4em;font-weight:800;cursor:pointer;backdrop-filter:blur(6px)}
+.tab.on{background:var(--coin);border-color:var(--coin);color:#14213d}
+.roster{margin:16px 4vw 40px;display:grid;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border-radius:20px;padding:14px 16px;border-top:6px solid var(--c,var(--coin));box-shadow:0 10px 26px #0005}
+.stat b{display:block;font:2rem 'Lilita One';color:var(--c,var(--coin));line-height:1.1}.stat small{color:var(--mut);font-weight:700}
+.stat:nth-child(2){--c:var(--mint)}.stat:nth-child(3){--c:var(--sky)}.stat:nth-child(4){--c:var(--grape)}.stat:nth-child(5){--c:var(--coral)}.stat:nth-child(6){--c:#ff9e00}
+.pbars{background:var(--card);border-radius:20px;padding:14px 18px;display:grid;gap:8px;box-shadow:0 10px 26px #0005}
+.pbars h3{font-size:1.2rem}.pb{display:grid;grid-template-columns:90px 1fr 70px;gap:10px;align-items:center;font-weight:800;font-size:.9rem}
+.pb div{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.pb div i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--mint),var(--sky));transition:width .6s}
+.rtools{display:flex;gap:10px;flex-wrap:wrap}.rtools input{flex:2 1 220px;width:auto}.rtools select{flex:1 1 150px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.6em .8em;color:var(--ink)}.rtools .btn{flex:0 0 auto}
+.twrap{background:var(--card);border-radius:22px;padding:8px 12px;overflow-x:auto;box-shadow:0 10px 26px #0005}
+.rt{width:100%;border-collapse:collapse;min-width:760px}.rt th{text-align:left;font-size:.8rem;color:var(--mut);padding:10px 8px}
+.rt td{padding:10px 8px;border-top:2px dashed var(--line);vertical-align:middle}.rt td small{display:block;color:var(--mut)}.rt .dots{margin:0;min-width:110px}
+.rt .btn{padding:.35em 1em;font-size:.9rem}
+.st{display:inline-block;border-radius:999px;padding:.2em .8em;font-weight:800;font-size:.85rem;white-space:nowrap}
+.st.active{background:#1fab8933;color:var(--mint)}.st.idle{background:#a7b3d633;color:var(--mut)}.st.done{background:#ffd16644;color:#b9760a}
+.st.active::before{content:"● ";animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.2}}
+.rnote{color:#c9d3f2;font-size:.85rem;margin:0}
+dialog.wide{width:min(760px,96vw)}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:16px 0}
+.mini div{background:var(--paper);border-radius:16px;padding:10px;text-align:center}.mini b{display:block;font:1.4rem 'Lilita One';color:var(--grape)}.mini small{color:var(--mut)}
+.dq{border:2px solid var(--line);border-left:8px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}
+.dq.ok{border-left-color:var(--mint)}.dq.bad{border-left-color:var(--coral)}.dq.none{opacity:.65}
+.dq h4{margin:0 0 4px;font-size:1.05rem}.dq p{margin:4px 0;font-size:.93rem}
+.dq .grade{display:flex;gap:8px;align-items:center;margin-top:8px}.dq .grade input{width:80px;padding:.3em .6em}
 </style>
 </head>
 <body>
@@ -237,7 +266,21 @@ details.recall .scenario{margin:8px 0}
     <button class="btn alt" id="btexit">Salir</button>
   </header>
   <section class="tq" id="tq"></section>
-  <div class="board" id="board"></div>
+  <nav class="tabs" id="ttabs" aria-label="Vistas del docente"><button class="tab on" data-t="roster">Estudiantes</button><button class="tab" data-t="board">Calificar respuestas</button></nav>
+  <section class="roster" id="roster">
+    <div class="stats" id="rstats"></div>
+    <div class="pbars" id="rbars"></div>
+    <div class="rtools">
+      <input id="rq" type="search" placeholder="Buscar grupo o integrante…" aria-label="Buscar estudiante">
+      <select id="rsort" aria-label="Ordenar por"><option value="name">Orden: nombre</option><option value="score">Más monedas</option><option value="progress">Más avance</option><option value="recent">Actividad reciente</option></select>
+      <select id="rflt" aria-label="Filtrar"><option value="all">Todos</option><option value="active">Activos ahora</option><option value="idle">En pausa</option><option value="pending">Con respuestas por calificar</option></select>
+      <button class="btn alt" id="rcsv">Descargar CSV</button>
+    </div>
+    <div class="twrap"><table class="rt"><thead><tr><th>Estado</th><th>Estudiante / grupo</th><th>Progreso</th><th>Monedas</th><th>Correctas</th><th>Intentos</th><th>Última actividad</th><th></th></tr></thead><tbody id="rbody"></tbody></table></div>
+    <p class="rnote">«Activo» significa que el grupo envió o cambió una respuesta en los últimos 3 minutos mientras este panel está abierto.</p>
+  </section>
+  <dialog id="dG" class="sheet wide" aria-labelledby="dGt"></dialog>
+  <div class="board hide" id="board"></div>
 </main>
 
 <script>
@@ -389,7 +432,7 @@ function renderBar() {
   renderTQ();
 }
 async function pollTeacher() {
-  try { S.res = await rpc('teacher_get_results', { p_code:S.code, p_pin:S.pin }); const s = await rpc('teacher_login', { p_code:S.code, p_pin:S.pin }); S.st = s; renderBar(); renderBoard(); }
+  try { S.res = await rpc('teacher_get_results', { p_code:S.code, p_pin:S.pin }); const s = await rpc('teacher_login', { p_code:S.code, p_pin:S.pin }); S.st = s; track(); renderBar(); renderBoard(); renderRoster(); if (S.dg && $('dG').open) renderDG(); }
   catch (e) { console.error(e); }
 }
 function renderBoard() {
@@ -410,6 +453,67 @@ function renderBoard() {
 $('bnext').onclick = async () => { await rpc('teacher_set_state', { p_code:S.code, p_pin:S.pin, p_status:'active', p_challenge:S.st.current_challenge + 1 }); pollTeacher(); };
 $('bfin').onclick = async () => { if (confirm('¿Finalizar la partida para todos los grupos?')) { await rpc('teacher_set_state', { p_code:S.code, p_pin:S.pin, p_status:'finished', p_challenge:S.st.current_challenge }); pollTeacher(); } };
 $('btexit').onclick = () => { clearInterval(S.timer); S.pin = ''; show('home'); };
+
+
+/* ---------- PANEL DE ESTUDIANTES ---------- */
+Object.assign(S, { seen:{}, tracked:false, q:'', sort:'name', flt:'all', dg:null });
+const ACTIVE_MS = 180000;
+const ago = t => { if (!t) return 'sin datos'; const x = Math.max(0, (Date.now() - t) / 1000 | 0); return x < 20 ? 'ahora mismo' : x < 60 ? 'hace ' + x + ' s' : x < 3600 ? 'hace ' + (x / 60 | 0) + ' min' : 'hace ' + (x / 3600 | 0) + ' h'; };
+const tsOf = o => { const v = o && (o.last_seen || o.last_active || o.updated_at || o.created_at || o.joined_at); const t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; };
+function track() {
+  const first = !S.tracked; S.tracked = true;
+  S.res.forEach(g => {
+    const A = g.answers || [], sig = [g.progress, g.score, A.length, A.reduce((n, a) => n + a.attempts, 0), A.map(a => a.teacher_score).join(',')].join('|'), p = S.seen[g.id];
+    if (!p) S.seen[g.id] = { sig, t: first ? null : Date.now() };
+    else if (p.sig !== sig) { p.sig = sig; p.t = Date.now(); }
+  });
+}
+function info(g) {
+  const A = g.answers || [], p = S.seen[g.id] || {}, t = Math.max(p.t || 0, tsOf(g) || 0, ...A.map(a => tsOf(a) || 0)) || null;
+  const st = g.progress >= 4 ? 'done' : t && Date.now() - t < ACTIVE_MS ? 'active' : 'idle';
+  return { A, t, st, att: A.reduce((n, a) => n + a.attempts, 0), ok: A.filter(a => a.is_correct).length, pend: A.filter(a => a.teacher_score == null).length };
+}
+const STL = { active:'Activo', idle:'En pausa', done:'Terminó' };
+function renderRoster() {
+  if (!S.res.length) { $('rstats').innerHTML = ''; $('rbars').innerHTML = ''; $('rbody').innerHTML = '<tr><td colspan="8" class="wait">Aún no hay estudiantes. Comparte el código de aula <b>' + esc(S.code) + '</b>.</td></tr>'; return; }
+  const I = S.res.map(g => ({ g, ...info(g) })), n = S.st.current_challenge, N = I.length;
+  const solved = I.filter(x => x.A.some(a => a.position === n && a.is_correct)).length;
+  const stat = (v, l) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`;
+  $('rstats').innerHTML = stat(N, 'grupos conectados') + stat(I.filter(x => x.st === 'active').length, 'activos ahora') + stat(Math.round(I.reduce((s, x) => s + x.g.score, 0) / N), 'monedas promedio') + stat(n ? solved + '/' + N : '—', 'resolvieron el reto actual') + stat(I.reduce((s, x) => s + x.att, 0), 'intentos en total') + stat(I.reduce((s, x) => s + x.pend, 0), 'por calificar');
+  $('rbars').innerHTML = '<h3>Avance por reto</h3>' + [1,2,3,4].map(p => { const k = I.filter(x => x.A.some(a => a.position === p && a.is_correct)).length, pc = Math.round(k / N * 100); return `<div class="pb"><span>Reto ${p}</span><div><i style="width:${pc}%"></i></div><span>${k}/${N} · ${pc}%</span></div>`; }).join('');
+  const q = S.q.trim().toLowerCase();
+  let L = I.filter(x => (!q || (x.g.group_name + ' ' + (x.g.members || '')).toLowerCase().includes(q)) && (S.flt === 'all' || (S.flt === 'pending' ? x.pend > 0 : S.flt === 'active' ? x.st === 'active' : x.st !== 'active')));
+  L.sort((a, b) => S.sort === 'score' ? b.g.score - a.g.score : S.sort === 'progress' ? b.g.progress - a.g.progress : S.sort === 'recent' ? (b.t || 0) - (a.t || 0) : String(a.g.group_name).localeCompare(String(b.g.group_name), 'es'));
+  $('rbody').innerHTML = L.map(x => `<tr><td><span class="st ${x.st}">${STL[x.st]}</span></td><td><b>${esc(x.g.group_name)}</b><small>${esc(x.g.members || 'Sin integrantes')}</small></td>
+    <td><div class="dots">${[1,2,3,4].map(i => `<i class="${i <= x.g.progress ? 'f' : ''}"></i>`).join('')}</div></td><td class="score">${x.g.score}</td><td>${x.ok}/${x.A.length}</td><td>${x.att}</td><td>${ago(x.t)}</td>
+    <td><button class="btn" data-v="${esc(x.g.id)}">Ver detalle</button></td></tr>`).join('') || '<tr><td colspan="8" class="wait">Ningún estudiante coincide con el filtro.</td></tr>';
+  $('rbody').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { S.dg = b.dataset.v; renderDG(true); if (!$('dG').open) $('dG').showModal(); });
+}
+function renderDG(force) {
+  const d = $('dG'), g = S.res.find(x => String(x.id) === String(S.dg)); if (!g) return;
+  if (!force && d.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const i = info(g);
+  d.innerHTML = `<button class="back" id="dGx">Cerrar</button><h2 id="dGt">${esc(g.group_name)}</h2><p>${esc(g.members || 'Sin integrantes')}</p>
+    <div class="mini"><div><b>${g.score}</b><small>monedas</small></div><div><b>${g.progress}/4</b><small>retos resueltos</small></div><div><b>${i.att}</b><small>intentos</small></div><div><b>${ago(i.t)}</b><small>última actividad</small></div></div>`
+    + (S.chs.length ? S.chs : [1,2,3,4].map(p => ({ position:p, title:'Reto ' + p, question:'' }))).map(c => { const a = i.A.find(x => x.position === c.position);
+      return a ? `<div class="dq ${a.is_correct ? 'ok' : 'bad'}"><h4>Reto ${c.position}: ${esc(c.title)} ${a.is_correct ? '✓' : '✗'} · ${a.attempts} intento${a.attempts > 1 ? 's' : ''}</h4><p class="qline">❓ ${esc(c.question)}</p>
+        <p><b>Datos:</b> ${esc(a.represent)}</p><p><b>Procedimiento:</b> ${esc(a.procedure)}</p><p><b>Resultado:</b> ${esc(a.result)}</p><p><b>Justificación:</b> ${esc(a.justification)}</p>
+        <div class="grade"><input type="number" min="0" max="20" id="dg${a.id}" value="${a.teacher_score ?? ''}" aria-label="Puntaje"><button class="btn" data-a="${a.id}" style="padding:.3em 1em">Calificar</button></div></div>`
+        : `<div class="dq none"><h4>Reto ${c.position}: ${esc(c.title)}</h4><p>Sin respuesta todavía.</p></div>`; }).join('');
+  $('dGx').onclick = () => { S.dg = null; d.close(); };
+  d.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { try { await rpc('teacher_grade_answer', { p_code:S.code, p_pin:S.pin, p_answer:b.dataset.a, p_score:Number($('dg' + b.dataset.a).value || 0) }); await pollTeacher(); } catch (e) { alert(e.message); } });
+}
+$('dG').addEventListener('close', () => { S.dg = null; });
+$('rq').oninput = e => { S.q = e.target.value; renderRoster(); };
+$('rsort').onchange = e => { S.sort = e.target.value; renderRoster(); };
+$('rflt').onchange = e => { S.flt = e.target.value; renderRoster(); };
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b)); $('roster').classList.toggle('hide', b.dataset.t !== 'roster'); $('board').classList.toggle('hide', b.dataset.t !== 'board'); });
+$('rcsv').onclick = () => {
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"', rows = [['Grupo','Integrantes','Monedas','Reto','Pregunta','Correcta','Intentos','Datos','Procedimiento','Resultado','Justificación','Puntaje docente']];
+  S.res.forEach(g => (g.answers || []).forEach(a => rows.push([g.group_name, g.members, g.score, a.position, chOf(a.position)?.question, a.is_correct ? 'Sí' : 'No', a.attempts, a.represent, a.procedure, a.result, a.justification, a.teacher_score])));
+  const url = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type:'text/csv;charset=utf-8' }));
+  const l = document.createElement('a'); l.href = url; l.download = 'resultados-' + S.code + '.csv'; l.click(); URL.revokeObjectURL(url);
+};
 
 /* Reconectar estudiante tras recargar */
 (async () => { try { const x = JSON.parse(localStorage.getItem('fej') || 'null'); if (x) { S.code = x.code; S.sid = x.sid; await startStudent(x.g); } } catch { localStorage.removeItem('fej'); } })();
