@@ -17,6 +17,13 @@
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <!-- Babel Standalone for JSX -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = "https://seepatyvxzppmumprlvm.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_my0ifpFxnpaRFK9RzogNVg_aZpyJqfY";
+    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  </script>
 
   <style type="text/tailwindcss">
     @layer base {
@@ -58,6 +65,7 @@
 
   <script type="text/babel">
     const { useState, useEffect } = React;
+    const supabaseClient = window.supabaseClient;
 
     // =========================================================================
     // EMBEDDED VECTOR ILLUSTRATIONS (Replaces external /images/*.jpg assets)
@@ -271,7 +279,7 @@
     }
 
     // =========================================================================
-    // STANDALONE STORAGE ENGINE (LocalStorage + BroadcastChannel sync across tabs)
+    // HYBRID STORAGE ENGINE (Supabase Cloud + LocalStorage Fallback)
     // =========================================================================
     const STORAGE_KEY_PREFIX = "fej_standalone_match_";
     const broadcastChannel =
@@ -314,10 +322,104 @@
       return match;
     }
 
-    function createOrGetMatchStandalone(pin, customCode) {
+    // Sincronización con Supabase (tablas: game_sessions, students, answers)
+    async function syncMatchFromSupabase(code) {
+      if (!supabaseClient || !code) return null;
+      const upper = code.toUpperCase();
+      try {
+        const { data: sessionRow, error: sErr } = await supabaseClient
+          .from("game_sessions")
+          .select("*")
+          .eq("room_code", upper)
+          .maybeSingle();
+
+        if (sErr || !sessionRow) return null;
+
+        const { data: studentRows } = await supabaseClient
+          .from("students")
+          .select("*")
+          .eq("session_id", sessionRow.id);
+
+        const { data: answerRows } = await supabaseClient
+          .from("answers")
+          .select("*")
+          .eq("session_id", sessionRow.id);
+
+        const localCached = getMatchFromStorage(upper) || {};
+        const students = (studentRows || []).map((st) => {
+          const stAnswers = {};
+          (answerRows || [])
+            .filter((a) => a.student_id === st.id)
+            .forEach((a) => {
+              let parsed = {};
+              try {
+                parsed = JSON.parse(a.submitted_answer);
+              } catch (e) {
+                parsed = { final: a.submitted_answer };
+              }
+              const lvl = parsed.level || a.level || 1;
+              stAnswers[lvl] = {
+                id: a.id,
+                procedure: parsed.procedure || "",
+                expression: parsed.expression || "",
+                final: parsed.final || "",
+                status: parsed.status || (a.is_graded ? (a.is_correct ? "correcta" : "incorrecta") : "enviada"),
+                submittedAt: a.created_at,
+                attempts: parsed.attempts || 1,
+                interactiveToyState: parsed.interactiveToyState || [],
+                roleContributions: parsed.roleContributions || {},
+                rubric: parsed.rubric || null,
+                teacherNote: parsed.teacherNote || "",
+              };
+            });
+
+          return {
+            id: st.id,
+            name: st.display_name,
+            score: st.score || 0,
+            members: st.members || [],
+            answers: stAnswers,
+          };
+        });
+
+        const merged = {
+          ...localCached,
+          id: sessionRow.id,
+          code: sessionRow.room_code,
+          status: sessionRow.status || localCached.status || "preparada",
+          currentLevel: sessionRow.current_level || localCached.currentLevel || 1,
+          allowEditAfterSubmit:
+            typeof sessionRow.allow_edit_after_submit === "boolean"
+              ? sessionRow.allow_edit_after_submit
+              : localCached.allowEditAfterSubmit ?? true,
+          showCorrectAnswers:
+            typeof sessionRow.show_correct_answers === "boolean"
+              ? sessionRow.show_correct_answers
+              : localCached.showCorrectAnswers ?? false,
+          reviewAuthorized:
+            typeof sessionRow.review_authorized === "boolean"
+              ? sessionRow.review_authorized
+              : localCached.reviewAuthorized ?? false,
+          students: students.length > 0 ? students : localCached.students || [],
+        };
+
+        saveMatchToStorage(merged);
+        return merged;
+      } catch (err) {
+        console.warn("Supabase sync fallback a localStorage:", err);
+        return null;
+      }
+    }
+
+    async function createOrGetMatchHybrid(pin, customCode) {
       const code = customCode ? customCode.toUpperCase() : generateMatchCode();
-      const existing = getMatchFromStorage(code);
-      if (existing) return existing;
+
+      // 1. Intentar recuperar desde Supabase
+      const remoteExisting = await syncMatchFromSupabase(code);
+      if (remoteExisting) return remoteExisting;
+
+      const localExisting = getMatchFromStorage(code);
+      if (localExisting) return localExisting;
 
       const newMatch = {
         code,
@@ -359,17 +461,55 @@
           },
         ],
       };
+
+      // 2. Intentar registrar sesión en Supabase si la tabla/RPC está lista
+      if (supabaseClient) {
+        try {
+          const { data: insertedSession } = await supabaseClient
+            .from("game_sessions")
+            .insert({
+              room_code: code,
+              title: "Finanzas en Juego: El reto de las matemáticas",
+              status: "preparada",
+            })
+            .select()
+            .maybeSingle();
+
+          if (insertedSession?.id) {
+            newMatch.id = insertedSession.id;
+          }
+        } catch (e) {
+          console.warn("Supabase insert session pendiente de esquema SQL:", e);
+        }
+      }
+
       return saveMatchToStorage(newMatch);
     }
 
-    function updateMatchStandalone(code, updates) {
+    async function updateMatchHybrid(code, updates) {
       const match = getMatchFromStorage(code);
       if (!match) return null;
       const updated = { ...match, ...updates };
-      return saveMatchToStorage(updated);
+      saveMatchToStorage(updated);
+
+      if (supabaseClient && updated.id) {
+        try {
+          const dbPatch = {};
+          if (updates.status !== undefined) dbPatch.status = updates.status;
+          if (Object.keys(dbPatch).length > 0) {
+            await supabaseClient
+              .from("game_sessions")
+              .update(dbPatch)
+              .eq("id", updated.id);
+          }
+        } catch (e) {
+          console.warn("Supabase updateMatch warning:", e);
+        }
+      }
+      return updated;
     }
 
-    function postMatchActionStandalone(code, payload) {
+    async function postMatchActionHybrid(code, payload) {
       const match = getMatchFromStorage(code);
       if (!match) return null;
       const currentStudents = Array.isArray(match.students) ? [...match.students] : [];
@@ -377,7 +517,24 @@
 
       if (action === "join") {
         const { studentName, members, studentId } = payload;
-        const sId = studentId || `${code.toUpperCase()}-${studentName.toLowerCase().replace(/\s+/g, "-")}`;
+        let sId = studentId || `${code.toUpperCase()}-${studentName.toLowerCase().replace(/\s+/g, "-")}`;
+
+        if (supabaseClient && match.id) {
+          try {
+            const { data: dbStudent } = await supabaseClient
+              .from("students")
+              .insert({
+                session_id: match.id,
+                display_name: studentName.trim(),
+              })
+              .select()
+              .maybeSingle();
+            if (dbStudent?.id) sId = dbStudent.id;
+          } catch (e) {
+            console.warn("Supabase join warning:", e);
+          }
+        }
+
         const existingIndex = currentStudents.findIndex(
           (s) => s.id === sId || s.name.toLowerCase() === studentName.toLowerCase()
         );
@@ -398,7 +555,7 @@
         if (sIdx !== -1) {
           const student = currentStudents[sIdx];
           const prevAnswer = student.answers[level] || { attempts: 0 };
-          student.answers[level] = {
+          const nextAnswer = {
             procedure: procedure || "",
             expression: expression || "",
             final: final || "",
@@ -410,6 +567,19 @@
             rubric: prevAnswer.rubric,
             teacherNote: prevAnswer.teacherNote,
           };
+          student.answers[level] = nextAnswer;
+
+          if (supabaseClient && match.id) {
+            try {
+              await supabaseClient.from("answers").insert({
+                session_id: match.id,
+                student_id: student.id,
+                submitted_answer: JSON.stringify({ level, ...nextAnswer }),
+              });
+            } catch (e) {
+              console.warn("Supabase answer sync warning:", e);
+            }
+          }
         }
       } else if (action === "grade") {
         const { studentId, level, rubric, teacherNote, status } = payload;
@@ -423,6 +593,17 @@
           student.answers[level].teacherNote = teacherNote;
           student.answers[level].status = status || "correcta";
           student.score = calcStudentScore(student.answers);
+
+          if (supabaseClient && match.id) {
+            try {
+              await supabaseClient
+                .from("students")
+                .update({ score: student.score })
+                .eq("id", student.id);
+            } catch (e) {
+              console.warn("Supabase grade sync warning:", e);
+            }
+          }
         }
       }
 
@@ -753,7 +934,7 @@
             </div>
 
             <p className="mt-8 text-xs sm:text-sm text-teal-200/80">
-              Modo autónomo HTML · Abre el panel del profesor en una pestaña y únete como estudiante en otra pestaña con el código generado
+              Conectado con Supabase · Abre el panel del profesor y únete como estudiante desde cualquier dispositivo con el código generado
             </p>
           </div>
         </div>
@@ -814,14 +995,20 @@
       useEffect(() => {
         if (!isJoined || !code) return;
         const cleanCode = code.toUpperCase();
-        const sId = `${cleanCode}-${name.toLowerCase().replace(/\s+/g, "-")}`;
-        setStudentId(sId);
+        const sId = studentId || `${cleanCode}-${name.toLowerCase().replace(/\s+/g, "-")}`;
+        if (!studentId) setStudentId(sId);
 
-        const syncMatch = () => {
-          const m = getMatchFromStorage(cleanCode);
+        const syncMatch = async () => {
+          const remote = await syncMatchFromSupabase(cleanCode);
+          const m = remote || getMatchFromStorage(cleanCode);
           if (m) {
             setMatchData(m);
-            const myRecord = m.students?.find((s) => s.id === sId);
+            const myRecord = m.students?.find(
+              (s) => s.id === sId || s.name.toLowerCase() === name.toLowerCase()
+            );
+            if (myRecord && myRecord.id !== sId) {
+              setStudentId(myRecord.id);
+            }
             const curAnswer = myRecord?.answers?.[m.currentLevel];
             if (curAnswer) {
               setProcedure((prev) => prev || curAnswer.procedure || "");
@@ -838,9 +1025,12 @@
         };
 
         syncMatch();
-        const interval = setInterval(syncMatch, 1500);
+        const interval = setInterval(syncMatch, 2500);
         const onStorage = (e) => {
-          if (e.key === STORAGE_KEY_PREFIX + cleanCode) syncMatch();
+          if (e.key === STORAGE_KEY_PREFIX + cleanCode) {
+            const local = getMatchFromStorage(cleanCode);
+            if (local) setMatchData(local);
+          }
         };
         window.addEventListener("storage", onStorage);
         if (broadcastChannel) {
@@ -856,7 +1046,9 @@
       }, [isJoined, code, name]);
 
       const currentLevel = matchData?.currentLevel || 1;
-      const myRecord = matchData?.students?.find((s) => s.id === studentId);
+      const myRecord = matchData?.students?.find(
+        (s) => s.id === studentId || s.name.toLowerCase() === name.toLowerCase()
+      );
       const currentStudentAnswers = myRecord?.answers || {};
 
       useEffect(() => {
@@ -871,24 +1063,32 @@
         }
       }, [matchData?.currentLevel]);
 
-      const handleJoin = () => {
+      const handleJoin = async () => {
         if (code.trim().length < 4 || name.trim().length < 2) return;
         const cleanCode = code.trim().toUpperCase();
         const cleanName = name.trim();
 
-        const existingMatch = getMatchFromStorage(cleanCode);
+        const existingMatch =
+          (await syncMatchFromSupabase(cleanCode)) || getMatchFromStorage(cleanCode);
         if (!existingMatch) {
           alert(
-            `No se encontró la partida con el código ${cleanCode}.\n\nConsejo: Abre primero "Soy profesor" en otra pestaña del mismo navegador para crear la partida y obtener el código activo.`
+            `No se encontró la partida con el código ${cleanCode}.\n\nVerifica el código con tu profesor.`
           );
           return;
         }
 
-        const updated = postMatchActionStandalone(cleanCode, {
+        const updated = await postMatchActionHybrid(cleanCode, {
           action: "join",
           studentName: cleanName,
           members: groupMembers.filter((m) => m.name.trim() !== ""),
         });
+
+        const joinedStudent = updated?.students?.find(
+          (s) => s.name.toLowerCase() === cleanName.toLowerCase()
+        );
+        if (joinedStudent?.id) {
+          setStudentId(joinedStudent.id);
+        }
 
         localStorage.setItem("fej-student-code", cleanCode);
         localStorage.setItem("fej-student-name", cleanName);
@@ -897,12 +1097,15 @@
         setIsJoined(true);
       };
 
-      const handleSaveOrSubmit = (submitType) => {
+      const handleSaveOrSubmit = async (submitType) => {
         if (!matchData || !code) return;
         const cleanCode = code.toUpperCase();
-        const sId = studentId || `${cleanCode}-${name.toLowerCase().replace(/\s+/g, "-")}`;
+        const sId =
+          myRecord?.id ||
+          studentId ||
+          `${cleanCode}-${name.toLowerCase().replace(/\s+/g, "-")}`;
 
-        const updated = postMatchActionStandalone(cleanCode, {
+        const updated = await postMatchActionHybrid(cleanCode, {
           action: "answer",
           studentId: sId,
           level: matchData.currentLevel,
@@ -1389,33 +1592,40 @@
       const [copiedLink, setCopiedLink] = useState(false);
 
       useEffect(() => {
-        const savedPin = sessionStorage.getItem("fej-teacher-pin");
-        const savedCode = localStorage.getItem("fej-teacher-code");
-        if (savedPin) {
-          setIsAuthenticated(true);
-          if (savedCode) {
-            const loaded = createOrGetMatchStandalone(savedPin, savedCode);
-            setMatch(loaded);
-          } else {
-            const created = createOrGetMatchStandalone("1234");
-            localStorage.setItem("fej-teacher-code", created.code);
-            setMatch(created);
+        const init = async () => {
+          const savedPin = sessionStorage.getItem("fej-teacher-pin");
+          const savedCode = localStorage.getItem("fej-teacher-code");
+          if (savedPin) {
+            setIsAuthenticated(true);
+            if (savedCode) {
+              const loaded = await createOrGetMatchHybrid(savedPin, savedCode);
+              setMatch(loaded);
+            } else {
+              const created = await createOrGetMatchHybrid("1234");
+              localStorage.setItem("fej-teacher-code", created.code);
+              setMatch(created);
+            }
           }
-        }
+        };
+        init();
       }, []);
 
       useEffect(() => {
         if (!isAuthenticated || !match?.code) return;
         const code = match.code;
 
-        const sync = () => {
-          const latest = getMatchFromStorage(code);
+        const sync = async () => {
+          const remote = await syncMatchFromSupabase(code);
+          const latest = remote || getMatchFromStorage(code);
           if (latest) setMatch(latest);
         };
 
-        const interval = setInterval(sync, 1500);
+        const interval = setInterval(sync, 2500);
         const onStorage = (e) => {
-          if (e.key === STORAGE_KEY_PREFIX + code) sync();
+          if (e.key === STORAGE_KEY_PREFIX + code) {
+            const local = getMatchFromStorage(code);
+            if (local) setMatch(local);
+          }
         };
         window.addEventListener("storage", onStorage);
         if (broadcastChannel) {
@@ -1430,7 +1640,7 @@
         };
       }, [isAuthenticated, match?.code]);
 
-      const handleAuthSubmit = (e) => {
+      const handleAuthSubmit = async (e) => {
         e.preventDefault();
         if (pin.length < 4) {
           alert("La clave debe tener al menos 4 dígitos.");
@@ -1441,30 +1651,30 @@
           return;
         }
         const savedCode = localStorage.getItem("fej-teacher-code");
-        const activeMatch = createOrGetMatchStandalone(pin, savedCode || undefined);
+        const activeMatch = await createOrGetMatchHybrid(pin, savedCode || undefined);
         localStorage.setItem("fej-teacher-code", activeMatch.code);
         sessionStorage.setItem("fej-teacher-pin", pin);
         setMatch(activeMatch);
         setIsAuthenticated(true);
       };
 
-      const handleNewMatch = () => {
+      const handleNewMatch = async () => {
         if (!confirm("¿Crear una nueva partida con un código distinto?")) return;
-        const fresh = createOrGetMatchStandalone(pin);
+        const fresh = await createOrGetMatchHybrid(pin);
         localStorage.setItem("fej-teacher-code", fresh.code);
         setMatch(fresh);
         setSelectedStudentId(null);
       };
 
-      const updateMatchState = (updates) => {
+      const updateMatchState = async (updates) => {
         if (!match) return;
-        const updated = updateMatchStandalone(match.code, updates);
+        const updated = await updateMatchHybrid(match.code, updates);
         if (updated) setMatch(updated);
       };
 
-      const handleGradeStudent = (status) => {
+      const handleGradeStudent = async (status) => {
         if (!match || !selectedStudentId) return;
-        const updated = postMatchActionStandalone(match.code, {
+        const updated = await postMatchActionHybrid(match.code, {
           action: "grade",
           studentId: selectedStudentId,
           level: match.currentLevel,
@@ -1527,7 +1737,7 @@
 
               <div className="mt-3 rounded-xl p-3 text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 flex items-center gap-2">
                 <span>●</span>
-                <span>Modo local HTML activo (sincronización instantánea entre pestañas).</span>
+                <span>Conectado a Supabase (con respaldo local automático).</span>
               </div>
 
               <form onSubmit={handleAuthSubmit} className="mt-4 space-y-4">
@@ -1607,7 +1817,7 @@
             <div className="flex items-center justify-between text-xs text-slate-600 bg-white/60 px-3 py-1.5 rounded-xl border border-slate-300 no-print">
               <span className="flex items-center gap-1.5 font-bold">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Aula conectada (sincronización local activa)
+                Aula conectada (Supabase + respaldo local activo)
               </span>
               <span className="text-slate-500 font-mono">
                 Código activo: <b>{match.code}</b>
