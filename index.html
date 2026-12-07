@@ -59,6 +59,20 @@ dialog[open]{animation:pop .2s ease-out}
 .x{position:absolute;right:14px;top:12px;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
 dialog h2{font-size:1.8rem;margin-bottom:2px}dialog p{margin:0;color:var(--mut)}
 
+/* Ventanas como en la referencia */
+dialog.sheet{position:relative;width:min(500px,94vw);max-height:94vh;overflow:auto}
+.back{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:.55em 1.1em;font-weight:800;cursor:pointer;margin-bottom:18px;font-size:1rem}
+.back::before{content:"‹";font-size:1.4rem;line-height:1}
+.note{background:#1fab8922;color:#0e6b55;border-radius:16px;padding:14px 16px;font-weight:700;margin:16px 0 4px}
+@media (prefers-color-scheme:dark){.note{color:#7fe3c6}}
+dialog.sheet h2{font-size:2.2rem}
+dialog.green{background:linear-gradient(165deg,#0a2f2c,#0f5a50);color:#e9fff8}
+dialog.green p{color:#aef0dc}
+dialog.green .back{background:#ffffff1f;border-color:#ffffff3a;color:#fff}
+.formcard{background:#fffaf0;color:#14213d;border-radius:24px;padding:6px 20px 22px;margin-top:18px}
+.formcard label{margin-top:16px}.formcard input{border-color:#14213d;background:#fff;color:#14213d}
+.formcard .btn{width:100%;margin-top:20px}
+.formcard .msg{margin-top:14px}
 /* Estudiante: riel izquierdo con camino */
 #student{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
 .rail{background:var(--ink);color:#f1f4ff;padding:24px 20px;display:flex;flex-direction:column;gap:6px}
@@ -116,23 +130,30 @@ dialog h2{font-size:1.8rem;margin-bottom:2px}dialog p{margin:0;color:var(--mut)}
     </div>
     <div class="coins" aria-hidden="true"></div>
   </section>
-  <dialog id="dS" aria-labelledby="dSt">
-  <button class="x" data-close aria-label="Cerrar">✕</button>
-  <h2 id="dSt">Entrar a jugar</h2><p>Un computador por grupo. Pide el código a tu profesor.</p>
-  <label for="jcode">Código de aula</label><input id="jcode" maxlength="5" autocomplete="off" placeholder="Ej: K7M2P">
-  <label for="jgroup">Nombre del grupo</label><input id="jgroup" maxlength="40" placeholder="Ej: Los Ahorradores">
-  <label for="jmem">Integrantes (opcional)</label><input id="jmem" maxlength="150" placeholder="Nombres separados por coma">
-  <div class="msg err hide" id="jerr"></div>
-  <p style="margin-top:18px"><button class="btn" id="bjoin">Entrar al aula</button></p>
+  <dialog id="dS" class="sheet green" aria-labelledby="dSt">
+  <button class="back" data-close>Inicio</button>
+  <h2 id="dSt">Unirme a la partida</h2>
+  <p>Pide al profesor el código. Escribe tu nombre o un identificador (no uses datos sensibles).</p>
+  <div class="formcard">
+    <label for="jcode">Código o enlace del profesor</label>
+    <input id="jcode" autocomplete="off" placeholder="K7M2P o el enlace completo">
+    <label for="jgroup">Tu nombre o identificador</label>
+    <input id="jgroup" maxlength="40" autocomplete="off">
+    <div class="msg err hide" id="jerr"></div>
+    <button class="btn" id="bjoin" disabled>Entrar</button>
+  </div>
 </dialog>
-<dialog id="dT" aria-labelledby="dTt">
-  <button class="x" data-close aria-label="Cerrar">✕</button>
-  <h2 id="dTt">Panel del profesor</h2><p>Crea una partida nueva o vuelve a una existente.</p>
-  <label for="tpin">PIN del profesor</label><input id="tpin" type="password" autocomplete="off">
-  <label for="tcode">Código de aula (solo si ya tienes una)</label><input id="tcode" maxlength="5" autocomplete="off">
-  <label for="ttitle">Nombre de la partida (al crear)</label><input id="ttitle" value="Séptimo grado" maxlength="60">
+<dialog id="dT" class="sheet" aria-labelledby="dTt">
+  <button class="back" data-close>Inicio</button>
+  <h2 id="dTt">Panel del profesor</h2>
+  <p>Acceso exclusivo. Crea una clave de 4 a 8 dígitos. Los estudiantes no entran por aquí: ellos usan el código de la partida.</p>
+  <div class="note">Primera vez: escribe una clave y confírmala para crear la partida. Si ya tienes una, escribe solo tu clave.</div>
+  <label for="tpin">Clave del profesor</label>
+  <input id="tpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <label for="tpin2">Confirmar clave (solo al crear)</label>
+  <input id="tpin2" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
   <div class="msg err hide" id="terr"></div>
-  <div class="row" style="margin-top:18px"><button class="btn alt" id="bent">Entrar al panel</button><button class="btn go" id="bcreate">Crear partida</button></div>
+  <p style="margin-top:18px"><button class="btn" id="bent" style="width:100%" disabled>Entrar / crear partida</button></p>
 </dialog>
 </main>
 
@@ -154,6 +175,7 @@ dialog h2{font-size:1.8rem;margin-bottom:2px}dialog p{margin:0;color:var(--mut)}
   <header class="bar">
     <div class="codebox"><small>CÓDIGO DE AULA</small><b id="tcodeshow"></b></div>
     <div class="grow"><h2 id="ttitleshow"></h2><span id="tstate"></span></div>
+    <button class="btn alt" id="blink">Copiar enlace</button>
     <button class="btn" id="bnext">Iniciar reto 1</button>
     <button class="btn alt" id="bfin">Finalizar</button>
     <button class="btn alt" id="btexit">Salir</button>
@@ -184,13 +206,16 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
 /* ---------- ESTUDIANTE ---------- */
+const parseCode = v => { v = v.trim(); if (/[\/=?]/.test(v)) { const m = v.match(/code=([A-Za-z0-9]{5})/) || v.match(/([A-Za-z0-9]{5})\/?$/); return m ? m[1].toUpperCase() : ''; } return v.toUpperCase(); };
+const checkS = () => { $('bjoin').disabled = !(parseCode($('jcode').value).length === 5 && $('jgroup').value.trim()); };
+$('jcode').oninput = $('jgroup').oninput = checkS;
 $('bjoin').onclick = async () => {
   $('jerr').classList.add('hide');
   try {
-    S.code = $('jcode').value.trim().toUpperCase();
-    const r = await rpc('join_session', { p_code:S.code, p_group:$('jgroup').value, p_members:$('jmem').value });
-    S.sid = r.student_id; localStorage.setItem('fej', JSON.stringify({code:S.code, sid:S.sid, g:$('jgroup').value}));
-    await startStudent($('jgroup').value);
+    S.code = parseCode($('jcode').value); const g = $('jgroup').value.trim();
+    const r = await rpc('join_session', { p_code:S.code, p_group:g, p_members:null });
+    S.sid = r.student_id; localStorage.setItem('fej', JSON.stringify({code:S.code, sid:S.sid, g}));
+    await startStudent(g);
   } catch (e) { err($('jerr'), e); }
 };
 async function startStudent(group) {
@@ -247,15 +272,20 @@ async function sendAnswer() {
 $('sexit').onclick = () => { clearInterval(S.timer); localStorage.removeItem('fej'); show('home'); };
 
 /* ---------- DOCENTE ---------- */
-$('bcreate').onclick = async () => {
-  $('terr').classList.add('hide');
-  try { const r = await rpc('create_game_session', { p_title:$('ttitle').value, p_pin:$('tpin').value }); S.code = r.code; S.pin = $('tpin').value; await startTeacher(); }
-  catch (e) { err($('terr'), e); }
-};
+const checkT = () => { $('bent').disabled = !/^[0-9]{4,8}$/.test($('tpin').value); };
+$('tpin').oninput = $('tpin2').oninput = checkT;
 $('bent').onclick = async () => {
   $('terr').classList.add('hide');
-  try { S.code = $('tcode').value.trim().toUpperCase(); S.pin = $('tpin').value; await startTeacher(); }
-  catch (e) { err($('terr'), e); }
+  try {
+    S.pin = $('tpin').value;
+    const r = await rpc('teacher_enter', { p_pin:S.pin, p_confirm:$('tpin2').value });
+    S.code = r.code; await startTeacher();
+  } catch (e) { err($('terr'), e); }
+};
+$('blink').onclick = async () => {
+  const url = location.origin + location.pathname + '?code=' + S.code;
+  try { await navigator.clipboard.writeText(url); $('blink').textContent = '¡Enlace copiado!'; } catch { prompt('Copia el enlace:', url); }
+  setTimeout(() => $('blink').textContent = 'Copiar enlace', 2000);
 };
 async function startTeacher() {
   const r = await rpc('teacher_login', { p_code:S.code, p_pin:S.pin });
@@ -293,6 +323,8 @@ $('btexit').onclick = () => { clearInterval(S.timer); S.pin = ''; show('home'); 
 
 /* Reconectar estudiante tras recargar */
 (async () => { try { const x = JSON.parse(localStorage.getItem('fej') || 'null'); if (x) { S.code = x.code; S.sid = x.sid; await startStudent(x.g); } } catch { localStorage.removeItem('fej'); } })();
+const qc = new URLSearchParams(location.search).get('code');
+if (qc) { $('jcode').value = qc.toUpperCase(); checkS(); $('dS').showModal(); }
 </script>
 </body>
 </html>
