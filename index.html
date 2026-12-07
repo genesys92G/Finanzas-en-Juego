@@ -1,2325 +1,298 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Finanzas en Juego: el reto de las matemáticas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap"
-    rel="stylesheet"
-  />
-  <!-- Tailwind CSS v4 Browser CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <!-- React & ReactDOM 18 UMD -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <!-- Babel Standalone for JSX -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <!-- Supabase JS v2 SDK -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://seepatyvxzppmumprlvm.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_my0ifpFxnpaRFK9RzogNVg_aZpyJqfY";
-    window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanzas en Juego: el reto de las matemáticas</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#14213d;--coin:#fca311;--mint:#1fab89;--coral:#ef476f;--paper:#eef2fb;--card:#fff;--line:#d5ddf0;--mut:#5a6785}
+@media (prefers-color-scheme:dark){:root{--paper:#0e1630;--card:#18244a;--line:#2b3a6b;--ink:#f1f4ff;--mut:#a7b3d6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2,h3{font-family:'Lilita One',Nunito,sans-serif;font-weight:400;margin:0;letter-spacing:.01em}
+button,input,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.btn{background:var(--coin);color:#14213d;border:0;border-radius:999px;padding:.7em 1.4em;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b9760a;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b9760a}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn.go{background:var(--mint);color:#fff;box-shadow:0 4px 0 #137a61}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,textarea{width:100%;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.7em .9em}
+textarea{min-height:130px;resize:vertical}
+label{display:block;font-weight:800;margin:14px 0 6px}
+.msg{padding:.7em 1em;border-radius:12px;margin-top:12px;font-weight:700}
+.msg.err{background:#ef476f22;color:var(--coral)}.msg.ok{background:#1fab8922;color:var(--mint)}
 
-  <style type="text/tailwindcss">
-    @layer base {
-      body {
-        font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background-color: #07191c;
-        color: #1e293b;
-        -webkit-tap-highlight-color: transparent;
-      }
-    }
-    .font-display {
-      font-family: "Fredoka", system-ui, sans-serif;
-    }
-    @keyframes fade-up {
-      0% {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-    .anim-fade-up {
-      animation: fade-up 0.5s ease-out forwards;
-    }
-    @media print {
-      .no-print {
-        display: none !important;
-      }
-      body {
-        background: white !important;
-      }
-    }
-  </style>
+/* Inicio: dos puertas laterales */
+#home{min-height:100vh;display:block}
+.hero{min-height:100vh;background:var(--ink);color:#f1f4ff;padding:7vw 6vw;display:flex;flex-direction:column;justify-content:center;gap:22px;position:relative;overflow:hidden}
+@media (prefers-color-scheme:dark){.hero{background:#0a1022}}
+.hero h1{font-size:clamp(2.4rem,6vw,4.6rem);line-height:1}
+.hero h1 span{color:var(--coin)}
+.hero p{max-width:34ch;color:#c9d3f2;margin:0}
+.moves{display:flex;gap:10px;flex-wrap:wrap}
+.moves b{background:#ffffff14;border:2px solid #ffffff2a;padding:.35em .9em;border-radius:999px;font-weight:800}
+.coins{position:absolute;right:-60px;bottom:-60px;width:260px;height:260px;border-radius:50%;background:var(--coin);opacity:.95;box-shadow:-70px -90px 0 -20px var(--mint),-150px 10px 0 -60px var(--coral)}
+.doors{padding:6vw 5vw;display:flex;flex-direction:column;justify-content:center;gap:22px}
+.door{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:26px}
+.door h2{font-size:1.7rem;margin-bottom:4px}
+.door p{margin:0 0 6px;color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:6px 0}
+
+/* Portada: dos botones grandes + ventanas emergentes */
+.choose{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;position:relative;z-index:1}
+.big{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:230px;border:0;border-radius:24px;padding:20px 26px;cursor:pointer;text-align:left;font-family:'Lilita One';font-size:1.7rem;transition:transform .15s}
+.big small{font:700 .9rem Nunito;opacity:.8}
+.big:hover{transform:translateY(-4px)}
+.big.stu{background:var(--coin);color:#14213d;box-shadow:0 6px 0 #b9760a}
+.big.tea{background:var(--mint);color:#fff;box-shadow:0 6px 0 #137a61}
+dialog{border:0;border-radius:28px;padding:28px;width:min(460px,92vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0008}
+dialog::backdrop{background:#14213dcc;backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.x{position:absolute;right:14px;top:12px;width:38px;height:38px;border-radius:50%;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
+dialog h2{font-size:1.8rem;margin-bottom:2px}dialog p{margin:0;color:var(--mut)}
+
+/* Estudiante: riel izquierdo con camino */
+#student{min-height:100vh;display:grid;grid-template-columns:260px 1fr}
+.rail{background:var(--ink);color:#f1f4ff;padding:24px 20px;display:flex;flex-direction:column;gap:6px}
+@media (prefers-color-scheme:dark){.rail{background:#0a1022}}
+.rail h3{font-size:1.3rem}.rail small{color:#a7b3d6;font-weight:700}
+.path{list-style:none;margin:26px 0 0;padding:0 0 0 18px;border-left:4px dashed #ffffff3a}
+.path li{position:relative;padding:12px 0 12px 22px;font-weight:800;color:#a7b3d6;cursor:pointer}
+.path li::before{content:"";position:absolute;left:-30px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid #ffffff3a}
+.path li.on{color:#fff}.path li.on::before{background:var(--coin);border-color:var(--coin)}
+.path li.done::before{background:var(--mint);border-color:var(--mint)}
+.path li em{display:block;font-style:normal;font-weight:500;font-size:.85rem;color:#a7b3d6}
+.main{padding:28px 4vw;max-width:860px;width:100%}
+.strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.chip{width:60px;height:60px;border-radius:50%;border:3px solid var(--line);background:var(--card);font-family:'Lilita One';font-size:1.4rem;cursor:pointer}
+.chip.on{background:var(--coin);border-color:#b9760a;color:#14213d}
+.chip.ok{background:var(--mint);border-color:#137a61;color:#fff}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:28px}
+.panel h2{font-size:2rem;margin-bottom:6px}
+.scenario{font-size:1.15rem;background:var(--paper);border-left:6px solid var(--coin);padding:14px 18px;border-radius:0 14px 14px 0;margin:14px 0}
+.ask{font-weight:800;font-size:1.2rem}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.wait{text-align:center;padding:60px 20px;color:var(--mut)}
+
+/* Docente: barra superior + tablero de grupos */
+#teacher{min-height:100vh}
+.bar{background:var(--ink);color:#f1f4ff;padding:18px 4vw;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+@media (prefers-color-scheme:dark){.bar{background:#0a1022}}
+.codebox{background:var(--coin);color:#14213d;border-radius:16px;padding:6px 18px;text-align:center}
+.codebox small{display:block;font-weight:800;font-size:.75rem}.codebox b{font-family:'Lilita One';font-size:2rem;letter-spacing:.15em}
+.bar .grow{flex:1}.bar .btn{box-shadow:none}
+.board{padding:26px 4vw;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.gcard{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.gcard h3{font-size:1.3rem}.gcard small{color:var(--mut)}
+.dots{display:flex;gap:6px;margin:12px 0}
+.dots i{flex:1;height:14px;border-radius:7px;background:var(--line)}.dots i.f{background:var(--mint)}
+.score{font-family:'Lilita One';font-size:1.6rem;color:#b9760a}
+.ans{border-top:2px dashed var(--line);margin-top:12px;padding-top:12px;font-size:.92rem}
+.ans p{margin:4px 0}.ans .grade{display:flex;gap:8px;align-items:center;margin-top:8px}.ans .grade input{width:80px;padding:.3em .6em}
+@media (max-width:760px){#home,#student{grid-template-columns:1fr}.rail{padding:16px}.path{display:flex;gap:6px;border:0;padding:0;margin-top:10px;overflow-x:auto}.path li{padding:8px 14px;border-radius:999px;background:#ffffff14;white-space:nowrap}.path li::before,.path li em{display:none}.path li.on{background:var(--coin);color:#14213d}.coins{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
-<body class="min-h-screen bg-[#07191c] text-slate-900 antialiased selection:bg-amber-300 selection:text-teal-950">
-  <div id="root"></div>
-
-  <script type="text/babel">
-    const { useState, useEffect } = React;
-    const supabaseClient = window.supabaseClient;
-
-    // =========================================================================
-    // EMBEDDED VECTOR ILLUSTRATIONS (Replaces external /images/*.jpg assets)
-    // =========================================================================
-    const SVG_HERO = `data:image/svg+xml;utf8,${encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
-        <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0f766e"/>
-            <stop offset="50%" stop-color="#115e59"/>
-            <stop offset="100%" stop-color="#042f2e"/>
-          </linearGradient>
-        </defs>
-        <rect width="1200" height="700" fill="url(#bg)"/>
-        <circle cx="200" cy="180" r="140" fill="#fbbf24" opacity="0.15"/>
-        <circle cx="980" cy="520" r="210" fill="#34d399" opacity="0.12"/>
-        <g fill="#fbbf24" opacity="0.22" font-family="sans-serif" font-weight="bold">
-          <text x="120" y="260" font-size="64">+$40.000</text>
-          <text x="820" y="210" font-size="72">2x + 3x + x = 6x</text>
-          <text x="180" y="560" font-size="58">5a + 3a − 2a</text>
-          <text x="760" y="470" font-size="54">3 kg → $12.000</text>
-        </g>
-        <g stroke="#ffffff" stroke-width="2" opacity="0.08" fill="none">
-          <path d="M0 140 H1200 M0 280 H1200 M0 420 H1200 M0 560 H1200"/>
-          <path d="M200 0 V700 M400 0 V700 M600 0 V700 M800 0 V700 M1000 0 V700"/>
-        </g>
-      </svg>
-    `)}`;
-
-    const SVG_SAVINGS = `data:image/svg+xml;utf8,${encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240">
-        <defs>
-          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#065f46"/>
-            <stop offset="100%" stop-color="#047857"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="240" fill="url(#g1)"/>
-        <circle cx="660" cy="110" r="75" fill="#fbbf24" opacity="0.25"/>
-        <circle cx="620" cy="95" r="35" fill="#fcd34d" opacity="0.5"/>
-        <text x="605" y="108" font-size="36" font-weight="bold" fill="#064e3b" font-family="sans-serif">$</text>
-        <circle cx="705" cy="125" r="28" fill="#fde68a" opacity="0.45"/>
-        <text x="694" y="135" font-size="28" font-weight="bold" fill="#064e3b" font-family="sans-serif">$</text>
-        <text x="520" y="185" font-size="26" font-weight="bold" fill="#a7f3d0" opacity="0.35" font-family="monospace">+40.000  −25.000  +10.000</text>
-      </svg>
-    `)}`;
-
-    const SVG_MARKET = `data:image/svg+xml;utf8,${encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240">
-        <defs>
-          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#1e3a8a"/>
-            <stop offset="100%" stop-color="#0f766e"/>
-          </linearGradient>
-        </defs>
-        <rect width="800" height="240" fill="url(#g2)"/>
-        <circle cx="670" cy="120" r="85" fill="#38bdf8" opacity="0.2"/>
-        <text x="530" y="95" font-size="34" font-weight="bold" fill="#fde047" opacity="0.45" font-family="monospace">2x + 3x + x</text>
-        <text x="560" y="155" font-size="30" font-weight="bold" fill="#bae6fd" opacity="0.4" font-family="monospace">3 kg = $12.000</text>
-      </svg>
-    `)}`;
-
-    // =========================================================================
-    // DATA: OFFICIAL CHALLENGES (5 RETOS DE SÉPTIMO GRADO - COP)
-    // =========================================================================
-    const OFFICIAL_CHALLENGES = [
-      {
-        id: "n1",
-        level: 1,
-        title: "Números enteros en la alcancía",
-        mathTopic: "Números enteros (suma y resta de positivos y negativos)",
-        financialTopic: "Presupuesto inicial: ingresos vs gastos en la alcancía",
-        story:
-          "Camila empieza la semana con $40.000 en su alcancía. El lunes gasta $25.000 en alimentación (un gasto se puede pensar como entero negativo). El miércoles le regalan $10.000 (ingreso: entero positivo). En séptimo usamos enteros para ver si el dinero sube o baja.",
-        data: [
-          { label: "Inicio", value: "+40.000" },
-          { label: "Gasto de alimentación", value: "−25.000" },
-          { label: "Regalo (ingreso)", value: "+10.000" },
-        ],
-        prompt:
-          "En el procedimiento, escribe la operación con enteros (suma de positivos y negativos). En la expresión puedes anotar 40000-25000+10000. En el resultado final, ¿cuánto dinero queda, en pesos?",
-        asksExpression: true,
-        asksFinal: true,
-        expectedExpression: "40000-25000+10000",
-        expectedFinal: "25000",
-        explanation:
-          "40.000 + (−25.000) + 10.000 = 25.000. Quedan $25.000. El gasto baja el saldo; el ingreso lo sube.",
-        openJustification: false,
-      },
-      {
-        id: "n2",
-        level: 2,
-        title: "Monomios semejantes en el recreo",
-        mathTopic: "Monomios semejantes y reducción de términos algebraicos",
-        financialTopic: "Gastos repetitivos y costo por unidad en la tienda escolar",
-        story:
-          "Cada jugo del recreo cuesta x pesos. El lunes compra 2 jugos (2x), el martes 3 jugos (3x) y el jueves 1 jugo (x). Son monomios semejantes: misma parte literal x. Juntarlos es sumar coeficientes.",
-        data: [
-          { label: "Lunes", value: "2x" },
-          { label: "Martes", value: "3x" },
-          { label: "Jueves", value: "x" },
-          { label: "x significa", value: "precio de UN jugo, en pesos" },
-        ],
-        prompt:
-          "Suma los monomios semejantes para el gasto total de la semana. Escribe la expresión simplificada (un solo monomio). En el resultado final, si x = 2.500, ¿cuánto gastó en pesos?",
-        asksExpression: true,
-        asksFinal: true,
-        expectedExpression: "6x",
-        expectedFinal: "15000",
-        explanation:
-          "2x + 3x + x = 6x. Son semejantes porque todos tienen x. 6 × 2.500 = 15.000. Gastó $15.000.",
-        openJustification: false,
-      },
-      {
-        id: "n3",
-        level: 3,
-        title: "Sumar y restar pasajes",
-        mathTopic: "Operaciones algebraicas con monomios (suma y resta combinadas)",
-        financialTopic: "Gastos fijos de transporte y reembolsos/devoluciones",
-        story:
-          "El pasaje en bus cuesta a pesos. En la primera semana usa 5 pasajes (5a). En la segunda usa 3 pasajes (3a). Le devolvieron el dinero de 2 pasajes que no usó (−2a). Hay que operar monomios semejantes: 5a + 3a − 2a.",
-        data: [
-          { label: "Semana 1", value: "5a" },
-          { label: "Semana 2", value: "3a" },
-          { label: "Devolución", value: "−2a" },
-          { label: "a significa", value: "un pasaje, en pesos" },
-        ],
-        prompt:
-          "Opera 5a + 3a − 2a. En la expresión, el monomio simplificado. En el resultado final, si a = 2.800, ¿cuánto pagó en total por pasajes?",
-        asksExpression: true,
-        asksFinal: true,
-        expectedExpression: "6a",
-        expectedFinal: "16800",
-        explanation:
-          "5a + 3a = 8a; 8a − 2a = 6a. Coeficientes: 5+3−2=6. 6 × 2.800 = 16.800. Pagó $16.800.",
-        openJustification: false,
-      },
-      {
-        id: "n4",
-        level: 4,
-        title: "Proporcionalidad en el mercado",
-        mathTopic: "Proporcionalidad directa y regla de tres",
-        financialTopic: "Compras inteligentes por volumen en el mercado familiar",
-        story:
-          "En la tienda, 3 kilos de arroz cuestan $12.000. El precio es proporcional al peso: a más kilos, más se paga, en la misma razón. La familia necesita 5 kilos. Primero el precio de 1 kg y luego el de 5 kg.",
-        data: [
-          { label: "3 kg de arroz", value: "$12.000" },
-          { label: "Se necesitan", value: "5 kg" },
-        ],
-        prompt:
-          "En el procedimiento escribe la regla de tres o las dos divisiones/multiplicaciones. En la expresión puedes poner 12000÷3 y 4000×5. En el resultado final, el costo de 5 kg en pesos.",
-        asksExpression: true,
-        asksFinal: true,
-        expectedExpression: "4000*5",
-        expectedFinal: "20000",
-        explanation:
-          "1 kg: 12.000 ÷ 3 = 4.000. 5 kg: 4.000 × 5 = 20.000. Razón: 12.000/3 = 20.000/5 = 4.000. Cinco kilos cuestan $20.000.",
-        openJustification: false,
-      },
-      {
-        id: "n5",
-        level: 5,
-        title: "¿Alcanza la meta de ahorro?",
-        mathTopic: "Ecuaciones lineales y diferencias algebraicas",
-        financialTopic: "Planificación de metas de ahorro y resiliencia del hogar",
-        story:
-          "La meta de la familia es reunir 8x pesos (x = $5.000). Ya tienen 3x. Esta semana pueden apartar 2x. Con monomios semejantes: 3x + 2x. ¿Cuánto les falta para la meta? Falta = 8x − 5x. Luego interpreta en pesos y di si ya alcanzaron la meta.",
-        data: [
-          { label: "Meta", value: "8x" },
-          { label: "Ya tienen", value: "3x" },
-          { label: "Apartan esta semana", value: "2x" },
-          { label: "x", value: "$5.000" },
-        ],
-        prompt:
-          "1) Expresión de lo que tendrán después de esta semana (suma de semejantes). 2) Resultado final: ¿cuánto les FALTA en pesos? En el procedimiento justifica si ya cumplieron la meta o no.",
-        asksExpression: true,
-        asksFinal: true,
-        expectedExpression: "5x",
-        expectedFinal: "15000",
-        explanation:
-          "Tendrán 3x+2x=5x. Falta 8x−5x=3x. 3×5.000=15.000. Aún no llegan: les faltan $15.000. La meta es $40.000 y van en $25.000.",
-        openJustification: true,
-      },
-    ];
-
-    // =========================================================================
-    // UTILS: MATH & SCORING HELPERS (fejMath.ts)
-    // =========================================================================
-    function calcStudentScore(answers) {
-      let score = 0;
-      if (!answers) return 0;
-      Object.values(answers).forEach((ans) => {
-        if (!ans) return;
-        if (ans.rubric) {
-          const sum = (ans.rubric.algebra || 0) + (ans.rubric.procedure || 0) + (ans.rubric.interpret || 0);
-          score += sum * 20;
-        } else if (ans.status === "enviada") {
-          score += 30;
-        }
-      });
-      return score;
-    }
-
-    function calcStudentProgress(answers, totalLevels = 5) {
-      if (!answers) return 0;
-      const answeredCount = Object.keys(answers).filter((k) => {
-        const a = answers[Number(k)];
-        return a && (a.status === "enviada" || a.status === "correcta");
-      }).length;
-      return Math.round((answeredCount / totalLevels) * 100);
-    }
-
-    // =========================================================================
-    // HYBRID STORAGE ENGINE (Supabase Cloud + LocalStorage Fallback)
-    // =========================================================================
-    const STORAGE_KEY_PREFIX = "fej_standalone_match_";
-    const broadcastChannel =
-      typeof BroadcastChannel !== "undefined"
-        ? new BroadcastChannel("fej_classroom_channel")
-        : null;
-
-    function generateMatchCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let result = "";
-      for (let i = 0; i < 5; i++) {
-        result += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return result;
-    }
-
-    function notifyMatchUpdate(code) {
-      if (broadcastChannel) {
-        broadcastChannel.postMessage({ type: "MATCH_UPDATED", code: code.toUpperCase() });
-      }
-    }
-
-    function getMatchFromStorage(code) {
-      if (!code) return null;
-      const raw = localStorage.getItem(STORAGE_KEY_PREFIX + code.toUpperCase());
-      if (!raw) return null;
-      try {
-        return JSON.parse(raw);
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveMatchToStorage(match) {
-      if (!match || !match.code) return;
-      const upper = match.code.toUpperCase();
-      match.updatedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEY_PREFIX + upper, JSON.stringify(match));
-      notifyMatchUpdate(upper);
-      return match;
-    }
-
-    // Sincronización con Supabase (tablas: game_sessions, students, answers)
-    async function syncMatchFromSupabase(code) {
-      if (!supabaseClient || !code) return null;
-      const upper = code.toUpperCase();
-      try {
-        const { data: sessionRow, error: sErr } = await supabaseClient
-          .from("game_sessions")
-          .select("*")
-          .eq("room_code", upper)
-          .maybeSingle();
-
-        if (sErr || !sessionRow) return null;
-
-        const { data: studentRows } = await supabaseClient
-          .from("students")
-          .select("*")
-          .eq("session_id", sessionRow.id);
-
-        const { data: answerRows } = await supabaseClient
-          .from("answers")
-          .select("*")
-          .eq("session_id", sessionRow.id);
-
-        const localCached = getMatchFromStorage(upper) || {};
-        const students = (studentRows || []).map((st) => {
-          const stAnswers = {};
-          (answerRows || [])
-            .filter((a) => a.student_id === st.id)
-            .forEach((a) => {
-              let parsed = {};
-              try {
-                parsed = JSON.parse(a.submitted_answer);
-              } catch (e) {
-                parsed = { final: a.submitted_answer };
-              }
-              const lvl = parsed.level || a.level || 1;
-              stAnswers[lvl] = {
-                id: a.id,
-                procedure: parsed.procedure || "",
-                expression: parsed.expression || "",
-                final: parsed.final || "",
-                status: parsed.status || (a.is_graded ? (a.is_correct ? "correcta" : "incorrecta") : "enviada"),
-                submittedAt: a.created_at,
-                attempts: parsed.attempts || 1,
-                interactiveToyState: parsed.interactiveToyState || [],
-                roleContributions: parsed.roleContributions || {},
-                rubric: parsed.rubric || null,
-                teacherNote: parsed.teacherNote || "",
-              };
-            });
-
-          return {
-            id: st.id,
-            name: st.display_name,
-            score: st.score || 0,
-            members: st.members || [],
-            answers: stAnswers,
-          };
-        });
-
-        const merged = {
-          ...localCached,
-          id: sessionRow.id,
-          code: sessionRow.room_code,
-          status: sessionRow.status || localCached.status || "preparada",
-          currentLevel: sessionRow.current_level || localCached.currentLevel || 1,
-          allowEditAfterSubmit:
-            typeof sessionRow.allow_edit_after_submit === "boolean"
-              ? sessionRow.allow_edit_after_submit
-              : localCached.allowEditAfterSubmit ?? true,
-          showCorrectAnswers:
-            typeof sessionRow.show_correct_answers === "boolean"
-              ? sessionRow.show_correct_answers
-              : localCached.showCorrectAnswers ?? false,
-          reviewAuthorized:
-            typeof sessionRow.review_authorized === "boolean"
-              ? sessionRow.review_authorized
-              : localCached.reviewAuthorized ?? false,
-          students: students.length > 0 ? students : localCached.students || [],
-        };
-
-        saveMatchToStorage(merged);
-        return merged;
-      } catch (err) {
-        console.warn("Supabase sync fallback a localStorage:", err);
-        return null;
-      }
-    }
-
-    async function createOrGetMatchHybrid(pin, customCode) {
-      const code = customCode ? customCode.toUpperCase() : generateMatchCode();
-
-      // 1. Intentar recuperar desde Supabase
-      const remoteExisting = await syncMatchFromSupabase(code);
-      if (remoteExisting) return remoteExisting;
-
-      const localExisting = getMatchFromStorage(code);
-      if (localExisting) return localExisting;
-
-      const newMatch = {
-        code,
-        teacherPin: pin || "1234",
-        status: "preparada",
-        currentLevel: 1,
-        allowEditAfterSubmit: true,
-        showCorrectAnswers: false,
-        reviewAuthorized: false,
-        createdAt: new Date().toISOString(),
-        students: [
-          {
-            id: `${code}-G1`,
-            name: "Grupo 1: Los Pitagóricos",
-            color: "#2563EB",
-            members: [
-              { name: "Juan Pablo", role: "Líder Coordinador", roleKey: "lider" },
-              { name: "Mariana", role: "Analista de Datos", roleKey: "analista" },
-              { name: "Mateo", role: "Calculista Matemático", roleKey: "calculista" },
-              { name: "Sofía", role: "Estratega Financiera", roleKey: "estratega" },
-              { name: "Camilo", role: "Portavoz / Redactor", roleKey: "portavoz" },
-            ],
-            score: 0,
-            answers: {},
-          },
-          {
-            id: `${code}-G2`,
-            name: "Grupo 2: Arquímedes",
-            color: "#059669",
-            members: [
-              { name: "Valentina", role: "Líder Coordinadora", roleKey: "lider" },
-              { name: "Nicolás", role: "Analista de Datos", roleKey: "analista" },
-              { name: "Isabella", role: "Calculista Matemática", roleKey: "calculista" },
-              { name: "Daniel", role: "Estratega Financiero", roleKey: "estratega" },
-              { name: "Lucía", role: "Portavoz / Redactora", roleKey: "portavoz" },
-            ],
-            score: 0,
-            answers: {},
-          },
-        ],
-      };
-
-      // 2. Intentar registrar sesión en Supabase si la tabla/RPC está lista
-      if (supabaseClient) {
-        try {
-          const { data: insertedSession } = await supabaseClient
-            .from("game_sessions")
-            .insert({
-              room_code: code,
-              title: "Finanzas en Juego: El reto de las matemáticas",
-              status: "preparada",
-            })
-            .select()
-            .maybeSingle();
-
-          if (insertedSession?.id) {
-            newMatch.id = insertedSession.id;
-          }
-        } catch (e) {
-          console.warn("Supabase insert session pendiente de esquema SQL:", e);
-        }
-      }
-
-      return saveMatchToStorage(newMatch);
-    }
-
-    async function updateMatchHybrid(code, updates) {
-      const match = getMatchFromStorage(code);
-      if (!match) return null;
-      const updated = { ...match, ...updates };
-      saveMatchToStorage(updated);
-
-      if (supabaseClient && updated.id) {
-        try {
-          const dbPatch = {};
-          if (updates.status !== undefined) dbPatch.status = updates.status;
-          if (Object.keys(dbPatch).length > 0) {
-            await supabaseClient
-              .from("game_sessions")
-              .update(dbPatch)
-              .eq("id", updated.id);
-          }
-        } catch (e) {
-          console.warn("Supabase updateMatch warning:", e);
-        }
-      }
-      return updated;
-    }
-
-    async function postMatchActionHybrid(code, payload) {
-      const match = getMatchFromStorage(code);
-      if (!match) return null;
-      const currentStudents = Array.isArray(match.students) ? [...match.students] : [];
-      const { action } = payload;
-
-      if (action === "join") {
-        const { studentName, members, studentId } = payload;
-        let sId = studentId || `${code.toUpperCase()}-${studentName.toLowerCase().replace(/\s+/g, "-")}`;
-
-        if (supabaseClient && match.id) {
-          try {
-            const { data: dbStudent } = await supabaseClient
-              .from("students")
-              .insert({
-                session_id: match.id,
-                display_name: studentName.trim(),
-              })
-              .select()
-              .maybeSingle();
-            if (dbStudent?.id) sId = dbStudent.id;
-          } catch (e) {
-            console.warn("Supabase join warning:", e);
-          }
-        }
-
-        const existingIndex = currentStudents.findIndex(
-          (s) => s.id === sId || s.name.toLowerCase() === studentName.toLowerCase()
-        );
-        if (existingIndex === -1) {
-          currentStudents.push({
-            id: sId,
-            name: studentName,
-            members: members || [],
-            score: 0,
-            answers: {},
-          });
-        } else if (members && members.length > 0) {
-          currentStudents[existingIndex].members = members;
-        }
-      } else if (action === "answer") {
-        const { studentId, level, procedure, expression, final, submitType, interactiveToyState, roleContributions } = payload;
-        const sIdx = currentStudents.findIndex((s) => s.id === studentId);
-        if (sIdx !== -1) {
-          const student = currentStudents[sIdx];
-          const prevAnswer = student.answers[level] || { attempts: 0 };
-          const nextAnswer = {
-            procedure: procedure || "",
-            expression: expression || "",
-            final: final || "",
-            status: submitType === "submit" ? "enviada" : "guardada",
-            submittedAt: submitType === "submit" ? new Date().toISOString() : prevAnswer.submittedAt,
-            attempts: (prevAnswer.attempts || 0) + 1,
-            interactiveToyState: interactiveToyState || prevAnswer.interactiveToyState,
-            roleContributions: roleContributions || prevAnswer.roleContributions,
-            rubric: prevAnswer.rubric,
-            teacherNote: prevAnswer.teacherNote,
-          };
-          student.answers[level] = nextAnswer;
-
-          if (supabaseClient && match.id) {
-            try {
-              await supabaseClient.from("answers").insert({
-                session_id: match.id,
-                student_id: student.id,
-                submitted_answer: JSON.stringify({ level, ...nextAnswer }),
-              });
-            } catch (e) {
-              console.warn("Supabase answer sync warning:", e);
-            }
-          }
-        }
-      } else if (action === "grade") {
-        const { studentId, level, rubric, teacherNote, status } = payload;
-        const sIdx = currentStudents.findIndex((s) => s.id === studentId);
-        if (sIdx !== -1) {
-          const student = currentStudents[sIdx];
-          if (!student.answers[level]) {
-            student.answers[level] = { procedure: "", expression: "", final: "", attempts: 1 };
-          }
-          student.answers[level].rubric = rubric;
-          student.answers[level].teacherNote = teacherNote;
-          student.answers[level].status = status || "correcta";
-          student.score = calcStudentScore(student.answers);
-
-          if (supabaseClient && match.id) {
-            try {
-              await supabaseClient
-                .from("students")
-                .update({ score: student.score })
-                .eq("id", student.id);
-            } catch (e) {
-              console.warn("Supabase grade sync warning:", e);
-            }
-          }
-        }
-      }
-
-      match.students = currentStudents;
-      return saveMatchToStorage(match);
-    }
-
-    // =========================================================================
-    // UI COMPONENTS: ICONS & BUTTONS
-    // =========================================================================
-    function FejIcon({ name, className = "w-5 h-5" }) {
-      const common = {
-        fill: "none",
-        stroke: "currentColor",
-        strokeWidth: 2,
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        className,
-        viewBox: "0 0 24 24",
-      };
-
-      switch (name) {
-        case "play":
-          return (
-            <svg {...common}>
-              <polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none" />
-            </svg>
-          );
-        case "teacher":
-          return (
-            <svg {...common}>
-              <circle cx="12" cy="7" r="4" />
-              <path d="M5.5 21v-2a6.5 6.5 0 0 1 13 0v2" />
-              <line x1="18" y1="8" x2="23" y2="8" />
-              <line x1="20.5" y1="5.5" x2="20.5" y2="10.5" />
-            </svg>
-          );
-        case "back":
-          return (
-            <svg {...common}>
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          );
-        case "users":
-          return (
-            <svg {...common}>
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          );
-        case "star":
-          return (
-            <svg {...common}>
-              <polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9 12 2" fill="currentColor" />
-            </svg>
-          );
-        case "check":
-          return (
-            <svg {...common}>
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          );
-        default:
-          return null;
-      }
-    }
-
-    function FejButton({
-      children,
-      onClick,
-      variant = "gold",
-      className = "",
-      disabled,
-      type = "button",
-      icon,
-    }) {
-      const variants = {
-        gold: "bg-gradient-to-b from-amber-300 to-yellow-500 text-teal-950 shadow-lg shadow-amber-700/30 hover:from-amber-200 hover:to-yellow-400 font-extrabold",
-        teal: "bg-gradient-to-b from-teal-500 to-teal-700 text-white shadow-lg shadow-teal-900/30 hover:from-teal-400 hover:to-teal-600 font-extrabold",
-        coral: "bg-gradient-to-b from-orange-400 to-rose-500 text-white shadow-lg shadow-rose-900/30 hover:from-orange-300 font-extrabold",
-        navy: "bg-gradient-to-b from-slate-700 to-slate-900 text-amber-100 shadow-lg hover:from-slate-600 font-extrabold",
-        ghost: "bg-white/10 text-white border border-white/20 hover:bg-white/20 font-bold",
-        white: "bg-white text-teal-900 shadow-md hover:bg-amber-50 border border-teal-100 font-extrabold",
-      };
-
-      return (
-        <button
-          type={type}
-          disabled={disabled}
-          onClick={onClick}
-          className={`inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 tracking-wide transition active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer ${variants[variant]} ${className}`}
-        >
-          {icon ? <FejIcon name={icon} className="w-5 h-5 flex-shrink-0" /> : null}
-          <span>{children}</span>
-        </button>
-      );
-    }
-
-    // =========================================================================
-    // COMPONENT: INTERACTIVE TOY (Manipulación de datos)
-    // =========================================================================
-    function ToyCard({ title, img, children }) {
-      return (
-        <div className="overflow-hidden rounded-3xl bg-white text-teal-950 shadow-lg border border-teal-100">
-          <div className="relative h-28 bg-teal-900">
-            <img src={img} alt="" className="h-full w-full object-cover opacity-85" />
-            <div className="absolute inset-0 bg-gradient-to-t from-teal-950/85 to-transparent" />
-            <p className="absolute bottom-2 left-3 font-display text-2xl text-white drop-shadow">
-              {title}
-            </p>
-          </div>
-          <div className="p-4">{children}</div>
-        </div>
-      );
-    }
-
-    function ToyBoard({
-      picked,
-      join = "  →  ",
-      emptyText = "Tu tablero está vacío. Toca las piezas.",
-    }) {
-      return (
-        <div className="mt-3 min-h-12 rounded-xl bg-slate-100 px-3 py-2.5 font-mono text-sm text-slate-700 flex items-center">
-          {picked.length > 0 ? (
-            <span className="text-teal-950 font-bold">{picked.join(join)}</span>
-          ) : (
-            <span className="text-slate-400 italic">{emptyText}</span>
-          )}
-        </div>
-      );
-    }
-
-    function InteractiveToy({
-      challenge,
-      disabled = false,
-      onHintUsed,
-      savedPicks = [],
-      onChangePicks,
-    }) {
-      const [picked, setPicked] = useState(savedPicks);
-
-      useEffect(() => {
-        setPicked(savedPicks || []);
-      }, [challenge.level]);
-
-      const togglePick = (val) => {
-        if (disabled) return;
-        const next = picked.includes(val)
-          ? picked.filter((p) => p !== val)
-          : [...picked, val];
-        setPicked(next);
-        onChangePicks && onChangePicks(next);
-        onHintUsed && onHintUsed();
-      };
-
-      if (challenge.level === 1) {
-        const items = [
-          { v: "+40.000", c: "bg-emerald-400" },
-          { v: "−25.000", c: "bg-rose-400" },
-          { v: "+10.000", c: "bg-sky-400" },
-        ];
-        return (
-          <ToyCard title="Tu alcancía" img={SVG_SAVINGS}>
-            <p className="text-sm text-teal-900 font-medium">
-              Toca los movimientos en el orden en que ocurren. Luego escribe la operación.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {items.map((d) => (
-                <button
-                  key={d.v}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => togglePick(d.v)}
-                  className={`min-h-12 cursor-pointer rounded-2xl px-4 py-3 font-display text-xl text-teal-950 transition active:scale-95 ${
-                    d.c
-                  } ${picked.includes(d.v) ? "ring-4 ring-amber-300 shadow-md" : ""}`}
-                >
-                  {d.v}
-                </button>
-              ))}
-            </div>
-            <ToyBoard picked={picked} />
-          </ToyCard>
-        );
-      }
-
-      if (challenge.level === 2 || challenge.level === 3) {
-        const items = challenge.level === 2 ? ["2x", "3x", "x"] : ["5a", "3a", "−2a"];
-        return (
-          <ToyCard title="Agrupa monomios semejantes" img={SVG_MARKET}>
-            <p className="text-sm text-teal-900 font-medium">
-              Toca cada monomio para echarlo al tablero. Todos tienen la misma letra: se suman los números de adelante.
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {items.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => togglePick(d)}
-                  className={`min-h-14 min-w-16 cursor-pointer rounded-2xl bg-amber-300 px-4 py-3 font-display text-2xl text-teal-950 transition active:scale-95 ${
-                    picked.includes(d) ? "ring-4 ring-indigo-600 shadow-md" : ""
-                  }`}
-                >
-                  {d}
-                </button>
-              ))}
-            </div>
-            <ToyBoard picked={picked} join=" + " />
-          </ToyCard>
-        );
-      }
-
-      if (challenge.level === 4) {
-        return (
-          <ToyCard title="El costal de arroz" img={SVG_MARKET}>
-            <p className="text-sm text-teal-900 font-medium">
-              3 kilos cuestan lo mismo que 3 veces 1 kilo. Toca para armar la proporción, luego calcula.
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              <div
-                onClick={() => togglePick("3 kg = $12.000 ($4.000/kg)")}
-                className="cursor-pointer rounded-2xl bg-amber-100 p-3 text-center border border-amber-200 hover:ring-2 hover:ring-amber-400 transition"
-              >
-                <p className="text-3xl sm:text-4xl">🍚🍚🍚</p>
-                <p className="font-extrabold text-teal-950">3 kg</p>
-                <p className="text-sm text-teal-900 font-bold">$12.000</p>
-                <span className="text-[10px] text-teal-700 bg-amber-200/60 px-2 py-0.5 rounded-full inline-block mt-1">
-                  $4.000 por cada kg
-                </span>
-              </div>
-              <div
-                onClick={() => togglePick("5 kg = 5 × $4.000")}
-                className="cursor-pointer rounded-2xl bg-teal-100 p-3 text-center border border-teal-200 hover:ring-2 hover:ring-teal-500 transition"
-              >
-                <p className="text-3xl sm:text-4xl">🍚🍚🍚🍚🍚</p>
-                <p className="font-extrabold text-teal-950">5 kg</p>
-                <p className="text-sm text-teal-900 font-bold">¿?</p>
-                <span className="text-[10px] text-teal-700 bg-teal-200/60 px-2 py-0.5 rounded-full inline-block mt-1">
-                  5 × $4.000 = $20.000
-                </span>
-              </div>
-            </div>
-            <ToyBoard
-              picked={picked}
-              join=" · "
-              emptyText="Toca las tarjetas o calcula el valor de 1 kilo ($12.000 ÷ 3) y luego multiplica por 5."
-            />
-          </ToyCard>
-        );
-      }
-
-      return (
-        <ToyCard title="La alcancía de la meta" img={SVG_SAVINGS}>
-          <p className="text-sm text-teal-900 font-medium">
-            Meta 8x. Ya hay 3x. Esta semana +2x. Toca para apilar el ahorro y mira si llega a 8x.
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {["3x", "2x", "meta 8x"].map((h) => (
-              <button
-                key={h}
-                type="button"
-                disabled={disabled}
-                onClick={() => togglePick(h)}
-                className={`min-h-12 cursor-pointer rounded-2xl bg-amber-300 px-4 py-3 font-display text-xl text-teal-950 transition active:scale-95 ${
-                  picked.includes(h) ? "ring-4 ring-emerald-500 shadow-md" : ""
-                }`}
-              >
-                {h}
-              </button>
-            ))}
-          </div>
-          <ToyBoard picked={picked} />
-        </ToyCard>
-      );
-    }
-
-    // =========================================================================
-    // VIEW: HOME VIEW
-    // =========================================================================
-    function HomeView({ onSelectRole }) {
-      return (
-        <div className="relative min-h-screen overflow-hidden bg-[#07191c]">
-          <img
-            src={SVG_HERO}
-            alt="Aula de Matemáticas"
-            className="absolute inset-0 h-full w-full object-cover opacity-55"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-teal-950/40 via-teal-950/75 to-[#07191c]" />
-
-          <div className="relative mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-4 py-10 text-center">
-            <p className="anim-fade-up text-xs font-extrabold uppercase tracking-[0.25em] text-amber-300">
-              2.0 · Colegio Sister Johanna · séptimo
-            </p>
-
-            <h1 className="anim-fade-up mt-2 font-display text-4xl text-white sm:text-5xl md:text-6xl tracking-tight drop-shadow-md">
-              FINANZAS EN JUEGO
-            </h1>
-
-            <p className="font-display text-2xl sm:text-3xl text-amber-300 mt-1">
-              El reto de las matemáticas
-            </p>
-
-            <p className="mx-auto mt-4 max-w-xl text-teal-50 text-sm sm:text-base leading-relaxed">
-              Aventura de enteros, monomios semejantes y proporcionalidad con dinero en pesos colombianos. El profesor dirige. Los celulares y computadores entran con el código de la partida.
-            </p>
-
-            <div className="mx-auto mt-8 grid w-full max-w-lg gap-3">
-              <FejButton
-                className="w-full py-4 text-xl shadow-xl cursor-pointer"
-                variant="gold"
-                icon="teacher"
-                onClick={() => onSelectRole("teacher")}
-              >
-                Soy profesor
-              </FejButton>
-
-              <FejButton
-                className="w-full py-4 text-xl shadow-xl cursor-pointer"
-                variant="teal"
-                icon="play"
-                onClick={() => onSelectRole("student")}
-              >
-                Soy estudiante
-              </FejButton>
-            </div>
-
-            <p className="mt-8 text-xs sm:text-sm text-teal-200/80">
-              Conectado con Supabase · Abre el panel del profesor y únete como estudiante desde cualquier dispositivo con el código generado
-            </p>
-          </div>
-        </div>
-      );
-    }
-
-    // =========================================================================
-    // VIEW: STUDENT VIEW
-    // =========================================================================
-    const DEFAULT_ROLES = [
-      { name: "", role: "Líder Coordinador", roleKey: "lider" },
-      { name: "", role: "Analista de Datos", roleKey: "analista" },
-      { name: "", role: "Calculista Matemático", roleKey: "calculista" },
-      { name: "", role: "Estratega Financiero", roleKey: "estratega" },
-      { name: "", role: "Portavoz / Redactor", roleKey: "portavoz" },
-    ];
-
-    function StateNotice({ title, text }) {
-      return (
-        <div className="rounded-3xl bg-teal-900/80 p-5 text-center text-white border border-teal-700/60 shadow-lg">
-          <p className="font-display text-xl text-amber-300">{title}</p>
-          <p className="mt-1 text-sm text-teal-100">{text}</p>
-        </div>
-      );
-    }
-
-    function StudentView({ onHome, initialCode = "" }) {
-      const [code, setCode] = useState(initialCode.toUpperCase());
-      const [name, setName] = useState("");
-      const [isJoined, setIsJoined] = useState(false);
-      const [showRoleSetup, setShowRoleSetup] = useState(false);
-      const [groupMembers, setGroupMembers] = useState(DEFAULT_ROLES);
-
-      const [matchData, setMatchData] = useState(null);
-      const [studentId, setStudentId] = useState("");
-
-      const [procedure, setProcedure] = useState("");
-      const [expression, setExpression] = useState("");
-      const [finalResult, setFinalResult] = useState("");
-      const [pickedToyItems, setPickedToyItems] = useState([]);
-      const [roleNotes, setRoleNotes] = useState({});
-      const [systemMessage, setSystemMessage] = useState(null);
-
-      useEffect(() => {
-        const savedCode = localStorage.getItem("fej-student-code");
-        const savedName = localStorage.getItem("fej-student-name");
-        const savedMembers = localStorage.getItem("fej-student-members");
-
-        if (savedCode && !code) setCode(savedCode.toUpperCase());
-        if (savedName && !name) setName(savedName);
-        if (savedMembers) {
-          try {
-            setGroupMembers(JSON.parse(savedMembers));
-          } catch (e) {}
-        }
-      }, []);
-
-      useEffect(() => {
-        if (!isJoined || !code) return;
-        const cleanCode = code.toUpperCase();
-        const sId = studentId || `${cleanCode}-${name.toLowerCase().replace(/\s+/g, "-")}`;
-        if (!studentId) setStudentId(sId);
-
-        const syncMatch = async () => {
-          const remote = await syncMatchFromSupabase(cleanCode);
-          const m = remote || getMatchFromStorage(cleanCode);
-          if (m) {
-            setMatchData(m);
-            const myRecord = m.students?.find(
-              (s) => s.id === sId || s.name.toLowerCase() === name.toLowerCase()
-            );
-            if (myRecord && myRecord.id !== sId) {
-              setStudentId(myRecord.id);
-            }
-            const curAnswer = myRecord?.answers?.[m.currentLevel];
-            if (curAnswer) {
-              setProcedure((prev) => prev || curAnswer.procedure || "");
-              setExpression((prev) => prev || curAnswer.expression || "");
-              setFinalResult((prev) => prev || curAnswer.final || "");
-              if (curAnswer.interactiveToyState) {
-                setPickedToyItems((prev) => (prev.length ? prev : curAnswer.interactiveToyState));
-              }
-              if (curAnswer.roleContributions) {
-                setRoleNotes((prev) => (Object.keys(prev).length ? prev : curAnswer.roleContributions));
-              }
-            }
-          }
-        };
-
-        syncMatch();
-        const interval = setInterval(syncMatch, 2500);
-        const onStorage = (e) => {
-          if (e.key === STORAGE_KEY_PREFIX + cleanCode) {
-            const local = getMatchFromStorage(cleanCode);
-            if (local) setMatchData(local);
-          }
-        };
-        window.addEventListener("storage", onStorage);
-        if (broadcastChannel) {
-          broadcastChannel.onmessage = (ev) => {
-            if (ev.data?.code === cleanCode) syncMatch();
-          };
-        }
-
-        return () => {
-          clearInterval(interval);
-          window.removeEventListener("storage", onStorage);
-        };
-      }, [isJoined, code, name]);
-
-      const currentLevel = matchData?.currentLevel || 1;
-      const myRecord = matchData?.students?.find(
-        (s) => s.id === studentId || s.name.toLowerCase() === name.toLowerCase()
-      );
-      const currentStudentAnswers = myRecord?.answers || {};
-
-      useEffect(() => {
-        if (matchData?.currentLevel) {
-          const curAnswer = currentStudentAnswers?.[matchData.currentLevel];
-          setProcedure(curAnswer?.procedure || "");
-          setExpression(curAnswer?.expression || "");
-          setFinalResult(curAnswer?.final || "");
-          setPickedToyItems(curAnswer?.interactiveToyState || []);
-          setRoleNotes(curAnswer?.roleContributions || {});
-          setSystemMessage(null);
-        }
-      }, [matchData?.currentLevel]);
-
-      const handleJoin = async () => {
-        if (code.trim().length < 4 || name.trim().length < 2) return;
-        const cleanCode = code.trim().toUpperCase();
-        const cleanName = name.trim();
-
-        const existingMatch =
-          (await syncMatchFromSupabase(cleanCode)) || getMatchFromStorage(cleanCode);
-        if (!existingMatch) {
-          alert(
-            `No se encontró la partida con el código ${cleanCode}.\n\nVerifica el código con tu profesor.`
-          );
-          return;
-        }
-
-        const updated = await postMatchActionHybrid(cleanCode, {
-          action: "join",
-          studentName: cleanName,
-          members: groupMembers.filter((m) => m.name.trim() !== ""),
-        });
-
-        const joinedStudent = updated?.students?.find(
-          (s) => s.name.toLowerCase() === cleanName.toLowerCase()
-        );
-        if (joinedStudent?.id) {
-          setStudentId(joinedStudent.id);
-        }
-
-        localStorage.setItem("fej-student-code", cleanCode);
-        localStorage.setItem("fej-student-name", cleanName);
-        localStorage.setItem("fej-student-members", JSON.stringify(groupMembers));
-        setMatchData(updated);
-        setIsJoined(true);
-      };
-
-      const handleSaveOrSubmit = async (submitType) => {
-        if (!matchData || !code) return;
-        const cleanCode = code.toUpperCase();
-        const sId =
-          myRecord?.id ||
-          studentId ||
-          `${cleanCode}-${name.toLowerCase().replace(/\s+/g, "-")}`;
-
-        const updated = await postMatchActionHybrid(cleanCode, {
-          action: "answer",
-          studentId: sId,
-          level: matchData.currentLevel,
-          procedure,
-          expression,
-          final: finalResult,
-          submitType,
-          interactiveToyState: pickedToyItems,
-          roleContributions: roleNotes,
-        });
-
-        if (updated) {
-          setMatchData(updated);
-          if (submitType === "save") {
-            setSystemMessage("Avance guardado. Aún puedes corregir.");
-          } else {
-            setSystemMessage("Respuesta enviada al profesor.");
-          }
-        }
-      };
-
-      const currentChallenge =
-        OFFICIAL_CHALLENGES.find((c) => c.level === currentLevel) || OFFICIAL_CHALLENGES[0];
-      const currentLevelAnswer = currentStudentAnswers[currentLevel];
-      const totalScore = calcStudentScore(currentStudentAnswers);
-
-      const isLockedAfterSubmit = Boolean(
-        currentLevelAnswer?.submittedAt && !matchData?.allowEditAfterSubmit
-      );
-      const canInteract = matchData?.status === "en-curso" && !isLockedAfterSubmit;
-
-      if (!isJoined) {
-        return (
-          <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#134e4a_0%,_#07191c_70%)] p-4 flex flex-col justify-center">
-            <div className="mx-auto max-w-md w-full pt-4">
-              <FejButton variant="ghost" icon="back" onClick={onHome} className="mb-4">
-                Inicio
-              </FejButton>
-
-              <h1 className="mt-2 font-display text-4xl text-white">Unirme a la partida</h1>
-              <p className="mt-2 text-teal-100 text-sm">
-                Pide al profesor el código. Escribe tu nombre o un identificador (no uses datos sensibles).
-              </p>
-
-              <div className="mt-6 space-y-4 rounded-3xl bg-[#fffdf6] p-6 shadow-2xl border border-teal-100 text-teal-950">
-                <div>
-                  <label className="block font-extrabold text-sm text-teal-950">
-                    Código o enlace del profesor
-                  </label>
-                  <input
-                    type="text"
-                    className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 font-display text-xl uppercase tracking-wider text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-600 bg-white"
-                    value={code}
-                    onChange={(e) => {
-                      const val = e.target.value.trim();
-                      const matchCode = val.match(/jugar\/([A-Za-z0-9]+)/i);
-                      setCode(matchCode ? matchCode[1].toUpperCase() : val.toUpperCase());
-                    }}
-                    placeholder="K7M2P o el enlace completo"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-extrabold text-sm text-teal-950">
-                    Tu nombre o identificador del equipo
-                  </label>
-                  <input
-                    type="text"
-                    className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 font-bold text-teal-950 focus:outline-none focus:ring-2 focus:ring-teal-600 bg-white"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Ej: Grupo 3 - Los Gauss"
-                    required
-                  />
-                </div>
-
-                <div className="pt-2 border-t border-slate-200">
-                  <button
-                    type="button"
-                    onClick={() => setShowRoleSetup(!showRoleSetup)}
-                    className="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <FejIcon name="users" className="w-4 h-4" />
-                    <span>
-                      {showRoleSetup
-                        ? "Ocultar roles del equipo (5 estudiantes)"
-                        : "Configurar los 5 roles del equipo (1 computador)"}
-                    </span>
-                  </button>
-
-                  {showRoleSetup && (
-                    <div className="mt-3 space-y-2 bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs">
-                      <p className="font-bold text-slate-700">
-                        Asignación colaborativa para este equipo:
-                      </p>
-                      {groupMembers.map((m, idx) => (
-                        <div key={m.roleKey} className="flex items-center gap-2">
-                          <span className="w-28 font-semibold text-slate-600 truncate">{m.role}:</span>
-                          <input
-                            type="text"
-                            value={m.name}
-                            onChange={(e) => {
-                              const updated = [...groupMembers];
-                              updated[idx].name = e.target.value;
-                              setGroupMembers(updated);
-                            }}
-                            placeholder={`Estudiante ${idx + 1}`}
-                            className="flex-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-medium"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <FejButton
-                  className="w-full py-4 text-lg shadow-lg cursor-pointer"
-                  variant="gold"
-                  disabled={code.length < 4 || name.trim().length < 2}
-                  onClick={handleJoin}
-                >
-                  Entrar
-                </FejButton>
-              </div>
-            </div>
-          </div>
-        );
-      }
-
-      return (
-        <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#134e4a_0%,_#07191c_70%)] pb-16 text-white">
-          <header className="sticky top-0 z-10 bg-teal-950/90 px-4 py-3 backdrop-blur border-b border-teal-800/50 shadow-md">
-            <div className="mx-auto flex max-w-3xl items-center justify-between">
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
-                  Finanzas en Juego
-                </p>
-                <p className="font-display text-lg leading-tight font-black">{name}</p>
-                <p className="text-xs text-teal-200 flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                  <span>Conectado al aula · <b>{code}</b></span>
-                  <button
-                    type="button"
-                    onClick={() => setIsJoined(false)}
-                    className="ml-2 underline text-amber-300 hover:text-amber-200 cursor-pointer"
-                  >
-                    Cambiar
-                  </button>
-                </p>
-              </div>
-
-              <div className="text-right">
-                <p className="rounded-full bg-amber-300 px-3 py-1 font-extrabold text-teal-950 text-xs sm:text-sm shadow">
-                  Reto {matchData?.currentLevel ?? "—"} / 5
-                </p>
-                <p className="mt-1 text-xs text-amber-200 font-bold">{totalScore} pts</p>
-              </div>
-            </div>
-
-            <div className="mx-auto mt-2 flex max-w-3xl gap-1.5">
-              {[1, 2, 3, 4, 5].map((lvl) => {
-                const isFilled = lvl <= currentLevel;
-                const isCompleted = currentStudentAnswers[lvl]?.status === "correcta";
-
-                return (
-                  <div
-                    key={lvl}
-                    className={`h-2 flex-1 rounded-full transition-colors ${
-                      isCompleted
-                        ? "bg-emerald-400"
-                        : isFilled
-                        ? "bg-amber-300"
-                        : "bg-white/20"
-                    }`}
-                    title={`Reto ${lvl}`}
-                  />
-                );
-              })}
-            </div>
-          </header>
-
-          <main className="mx-auto max-w-3xl space-y-4 px-4 pt-4">
-            {matchData?.status === "preparada" && (
-              <StateNotice
-                title="La partida está preparada"
-                text="Espera a que el profesor pulse Iniciar actividad."
-              />
-            )}
-
-            {matchData?.status === "pausada" && (
-              <StateNotice
-                title="Partida en pausa"
-                text="El profesor pausó el juego. No se pueden enviar respuestas ahora."
-              />
-            )}
-
-            {matchData?.status === "finalizada" && (
-              <StateNotice
-                title="Actividad finalizada"
-                text="Gracias por participar. El profesor conserva el informe del grupo."
-              />
-            )}
-
-            {matchData && matchData.status !== "preparada" && (
-              <>
-                <div className="grid grid-cols-4 gap-1 text-center text-[10px] uppercase font-black tracking-wider bg-teal-950/60 p-1.5 rounded-2xl border border-teal-800/60">
-                  <span className="py-1 rounded-lg bg-teal-800 text-amber-300">1. LEER</span>
-                  <span className="py-1 rounded-lg bg-teal-800 text-amber-300">2. REPRESENTAR</span>
-                  <span className="py-1 rounded-lg bg-teal-800 text-amber-300">3. RESOLVER</span>
-                  <span className="py-1 rounded-lg bg-teal-800 text-amber-300">4. JUSTIFICAR</span>
-                </div>
-
-                {/* 1. LEER */}
-                <article className="rounded-3xl bg-[#fffdf6] p-5 sm:p-6 text-teal-950 shadow-xl border border-amber-100">
-                  <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
-                    <p className="text-xs font-extrabold uppercase tracking-wider text-teal-600">
-                      1. LEER · Nivel {currentChallenge.level}
-                    </p>
-                    <span className="text-[11px] font-bold text-slate-500">
-                      {currentChallenge.mathTopic}
-                    </span>
-                  </div>
-
-                  <h2 className="font-display text-2xl sm:text-3xl text-teal-950">
-                    {currentChallenge.title}
-                  </h2>
-
-                  <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-800 font-medium whitespace-pre-line">
-                    {currentChallenge.story}
-                  </p>
-
-                  <div className="mt-4 overflow-hidden rounded-2xl border-2 border-teal-100 bg-white">
-                    <p className="bg-teal-800 px-3 py-1.5 text-xs font-extrabold uppercase text-amber-300">
-                      Datos del Caso Financiero
-                    </p>
-                    <div className="divide-y divide-teal-50">
-                      {currentChallenge.data.map((item) => (
-                        <div key={item.label} className="flex justify-between px-3 py-2 text-sm text-slate-800">
-                          <span>{item.label}</span>
-                          <b className="font-mono text-teal-900">{item.value}</b>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <p className="mt-4 rounded-2xl bg-amber-100/80 p-3.5 text-sm font-bold text-teal-950 border border-amber-200">
-                    {currentChallenge.prompt}
-                  </p>
-                </article>
-
-                {/* 2. REPRESENTAR */}
-                <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-teal-200 mb-1 pl-1">
-                    2. REPRESENTAR · Manipulación Interactiva de Datos
-                  </div>
-                  <InteractiveToy
-                    challenge={currentChallenge}
-                    disabled={!canInteract}
-                    savedPicks={pickedToyItems}
-                    onChangePicks={setPickedToyItems}
-                  />
-                </div>
-
-                {/* 3. RESOLVER */}
-                {matchData.status !== "pausada" && matchData.status !== "finalizada" && (
-                  <section className="rounded-3xl bg-white p-5 sm:p-6 text-teal-950 shadow-xl border border-teal-100 space-y-4">
-                    <div>
-                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-teal-600">
-                        3. RESOLVER
-                      </div>
-                      <h3 className="font-display text-2xl text-teal-950">Tu zona de trabajo</h3>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                        El juego no muestra la solución. Escribe cómo pensaste, la expresión y el resultado.
-                      </p>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-extrabold text-teal-950">
-                        1. Procedimiento matemático
-                      </label>
-                      <textarea
-                        className="mt-1 w-full rounded-xl border-2 border-slate-300 p-3 font-normal text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100"
-                        rows={4}
-                        disabled={!canInteract}
-                        value={procedure}
-                        onChange={(e) => setProcedure(e.target.value)}
-                        placeholder="Explica paso a paso, sin copiar un resultado hecho… ¿Cómo pensaron en grupo?"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-extrabold text-teal-950">
-                        2. Expresión algebraica
-                      </label>
-                      <input
-                        type="text"
-                        className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 font-mono text-base sm:text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100"
-                        disabled={!canInteract}
-                        value={expression}
-                        onChange={(e) => setExpression(e.target.value)}
-                        placeholder="Ejemplo de formato: 40000-25000+10000 o 3x+2y"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-extrabold text-teal-950">
-                        3. Resultado final
-                      </label>
-                      <input
-                        type="text"
-                        className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 font-bold text-base sm:text-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600 disabled:bg-slate-100"
-                        disabled={!canInteract}
-                        value={finalResult}
-                        onChange={(e) => setFinalResult(e.target.value)}
-                        placeholder="Número, expresión simplificada o A/B (ej: 25000 o 6x)"
-                      />
-                    </div>
-
-                    {groupMembers.some((m) => m.name.trim() !== "") && (
-                      <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
-                        <span className="font-extrabold text-xs text-slate-700 uppercase tracking-wider block">
-                          Aportes de los 5 roles en este reto:
-                        </span>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                          {groupMembers
-                            .filter((m) => m.name.trim() !== "")
-                            .map((m) => (
-                              <div key={m.roleKey}>
-                                <label className="font-bold text-slate-700 block text-[11px]">
-                                  {m.role} ({m.name}):
-                                </label>
-                                <input
-                                  type="text"
-                                  disabled={!canInteract}
-                                  value={roleNotes[m.roleKey] || ""}
-                                  onChange={(e) =>
-                                    setRoleNotes({ ...roleNotes, [m.roleKey]: e.target.value })
-                                  }
-                                  placeholder="¿Qué aportó?"
-                                  className="w-full mt-0.5 px-2 py-1 rounded-lg border border-slate-300 bg-white text-xs"
-                                />
-                              </div>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                      <FejButton
-                        variant="white"
-                        disabled={!canInteract}
-                        onClick={() => handleSaveOrSubmit("save")}
-                      >
-                        Guardar avance
-                      </FejButton>
-
-                      <FejButton
-                        variant="gold"
-                        disabled={!canInteract || (!procedure.trim() && !expression.trim())}
-                        onClick={() => handleSaveOrSubmit("submit")}
-                      >
-                        Enviar al profesor
-                      </FejButton>
-                    </div>
-
-                    {isLockedAfterSubmit && (
-                      <p className="mt-2 text-sm font-bold text-slate-600">
-                        Ya enviaste. El profesor no permite más cambios en este reto.
-                      </p>
-                    )}
-
-                    {systemMessage && (
-                      <p className="mt-2 font-bold text-teal-800 text-xs sm:text-sm bg-teal-50 p-2.5 rounded-xl border border-teal-200">
-                        {systemMessage}
-                      </p>
-                    )}
-                  </section>
-                )}
-
-                {/* 4. JUSTIFICAR */}
-                {(matchData.status === "en-revision" ||
-                  matchData.reviewAuthorized ||
-                  matchData.status === "finalizada" ||
-                  currentLevelAnswer?.rubric) && (
-                  <div className="rounded-3xl bg-indigo-900 p-5 sm:p-6 text-white shadow-xl border border-indigo-700/60 space-y-3">
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
-                      4. JUSTIFICAR
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <p className="font-display text-2xl sm:text-3xl">Tu evaluación</p>
-                      {currentLevelAnswer?.status && (
-                        <span
-                          className={`px-3 py-1 rounded-full text-xs font-black uppercase ${
-                            currentLevelAnswer.status === "correcta"
-                              ? "bg-emerald-400 text-teal-950"
-                              : currentLevelAnswer.status === "incorrecta"
-                              ? "bg-rose-400 text-white"
-                              : "bg-amber-300 text-teal-950"
-                          }`}
-                        >
-                          {currentLevelAnswer.status}
-                        </span>
-                      )}
-                    </div>
-
-                    {currentLevelAnswer?.rubric ? (
-                      <div className="mt-3 space-y-1.5 rounded-2xl bg-white/10 p-4 text-sm border border-white/10">
-                        <p className="flex justify-between">
-                          <span>Monomios y operaciones:</span>
-                          <b>{currentLevelAnswer.rubric.algebra} / 3</b>
-                        </p>
-                        <p className="flex justify-between">
-                          <span>Procedimiento:</span>
-                          <b>{currentLevelAnswer.rubric.procedure} / 3</b>
-                        </p>
-                        <p className="flex justify-between">
-                          <span>Interpretación financiera:</span>
-                          <b>{currentLevelAnswer.rubric.interpret} / 3</b>
-                        </p>
-                        <p className="pt-2 border-t border-white/20 font-display text-2xl text-amber-300 flex justify-between items-center">
-                          <span>Total:</span>
-                          <span>
-                            {currentLevelAnswer.rubric.algebra +
-                              currentLevelAnswer.rubric.procedure +
-                              currentLevelAnswer.rubric.interpret}{" "}
-                            / 9
-                          </span>
-                        </p>
-
-                        {currentLevelAnswer.teacherNote && (
-                          <p className="mt-2 text-amber-100 text-xs sm:text-sm italic bg-white/5 p-2.5 rounded-xl">
-                            <b>Comentario del profesor:</b> "{currentLevelAnswer.teacherNote}"
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <p className="mt-2 text-sm text-indigo-100">
-                        Cuando el profesor califique, aquí verás tu rúbrica.
-                      </p>
-                    )}
-
-                    {matchData.showCorrectAnswers && (
-                      <div className="mt-3 text-sm text-amber-100 bg-white/10 p-3.5 rounded-2xl border border-amber-300/30">
-                        <p className="font-bold text-amber-300 text-xs uppercase mb-1">
-                          El profesor autorizó ver la explicación oficial:
-                        </p>
-                        <p>{currentChallenge.explanation}</p>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </main>
-        </div>
-      );
-    }
-
-    // =========================================================================
-    // VIEW: TEACHER VIEW
-    // =========================================================================
-    function MetricCard({ k, v }) {
-      return (
-        <div className="rounded-xl bg-white p-3.5 shadow-sm border border-slate-300">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400 block tracking-wider">
-            {k}
-          </span>
-          <span className="text-lg font-black text-slate-900 mt-0.5 block">{v}</span>
-        </div>
-      );
-    }
-
-    function TeacherView({ onHome }) {
-      const [pin, setPin] = useState("1234");
-      const [confirmPin, setConfirmPin] = useState("1234");
-      const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-      const [match, setMatch] = useState(null);
-      const [selectedStudentId, setSelectedStudentId] = useState(null);
-
-      const [rubric, setRubric] = useState({ algebra: 3, procedure: 3, interpret: 3 });
-      const [teacherNote, setTeacherNote] = useState("");
-      const [copiedLink, setCopiedLink] = useState(false);
-
-      useEffect(() => {
-        const init = async () => {
-          const savedPin = sessionStorage.getItem("fej-teacher-pin");
-          const savedCode = localStorage.getItem("fej-teacher-code");
-          if (savedPin) {
-            setIsAuthenticated(true);
-            if (savedCode) {
-              const loaded = await createOrGetMatchHybrid(savedPin, savedCode);
-              setMatch(loaded);
-            } else {
-              const created = await createOrGetMatchHybrid("1234");
-              localStorage.setItem("fej-teacher-code", created.code);
-              setMatch(created);
-            }
-          }
-        };
-        init();
-      }, []);
-
-      useEffect(() => {
-        if (!isAuthenticated || !match?.code) return;
-        const code = match.code;
-
-        const sync = async () => {
-          const remote = await syncMatchFromSupabase(code);
-          const latest = remote || getMatchFromStorage(code);
-          if (latest) setMatch(latest);
-        };
-
-        const interval = setInterval(sync, 2500);
-        const onStorage = (e) => {
-          if (e.key === STORAGE_KEY_PREFIX + code) {
-            const local = getMatchFromStorage(code);
-            if (local) setMatch(local);
-          }
-        };
-        window.addEventListener("storage", onStorage);
-        if (broadcastChannel) {
-          broadcastChannel.onmessage = (ev) => {
-            if (ev.data?.code === code) sync();
-          };
-        }
-
-        return () => {
-          clearInterval(interval);
-          window.removeEventListener("storage", onStorage);
-        };
-      }, [isAuthenticated, match?.code]);
-
-      const handleAuthSubmit = async (e) => {
-        e.preventDefault();
-        if (pin.length < 4) {
-          alert("La clave debe tener al menos 4 dígitos.");
-          return;
-        }
-        if (confirmPin && pin !== confirmPin) {
-          alert("Las claves no coinciden.");
-          return;
-        }
-        const savedCode = localStorage.getItem("fej-teacher-code");
-        const activeMatch = await createOrGetMatchHybrid(pin, savedCode || undefined);
-        localStorage.setItem("fej-teacher-code", activeMatch.code);
-        sessionStorage.setItem("fej-teacher-pin", pin);
-        setMatch(activeMatch);
-        setIsAuthenticated(true);
-      };
-
-      const handleNewMatch = async () => {
-        if (!confirm("¿Crear una nueva partida con un código distinto?")) return;
-        const fresh = await createOrGetMatchHybrid(pin);
-        localStorage.setItem("fej-teacher-code", fresh.code);
-        setMatch(fresh);
-        setSelectedStudentId(null);
-      };
-
-      const updateMatchState = async (updates) => {
-        if (!match) return;
-        const updated = await updateMatchHybrid(match.code, updates);
-        if (updated) setMatch(updated);
-      };
-
-      const handleGradeStudent = async (status) => {
-        if (!match || !selectedStudentId) return;
-        const updated = await postMatchActionHybrid(match.code, {
-          action: "grade",
-          studentId: selectedStudentId,
-          level: match.currentLevel,
-          rubric,
-          teacherNote,
-          status,
-        });
-        if (updated) setMatch(updated);
-      };
-
-      const currentChallenge =
-        OFFICIAL_CHALLENGES.find((c) => c.level === match?.currentLevel) || OFFICIAL_CHALLENGES[0];
-      const selectedStudent = match?.students.find((s) => s.id === selectedStudentId);
-      const selectedStudentAnswer = selectedStudent?.answers[match?.currentLevel || 1];
-
-      useEffect(() => {
-        if (selectedStudentAnswer) {
-          setRubric(selectedStudentAnswer.rubric || { algebra: 3, procedure: 3, interpret: 3 });
-          setTeacherNote(selectedStudentAnswer.teacherNote || "");
-        } else {
-          setRubric({ algebra: 0, procedure: 0, interpret: 0 });
-          setTeacherNote("");
-        }
-      }, [selectedStudentId, match?.currentLevel]);
-
-      const copyShareLink = () => {
-        if (!match) return;
-        const url = `${window.location.href.split("#")[0]}#jugar/${match.code}`;
-        navigator.clipboard?.writeText(url);
-        setCopiedLink(true);
-        setTimeout(() => setCopiedLink(false), 2500);
-      };
-
-      const totalStudents = match?.students.length || 0;
-      let finishedCount = 0;
-      let workingCount = 0;
-      match?.students.forEach((s) => {
-        const ans = s.answers[match.currentLevel];
-        if (ans?.status === "enviada" || ans?.status === "correcta") {
-          finishedCount++;
-        } else {
-          workingCount++;
-        }
-      });
-
-      if (!isAuthenticated) {
-        return (
-          <div className="min-h-screen bg-slate-100 p-4 md:p-10 flex flex-col items-center justify-center">
-            <div className="mx-auto max-w-md w-full rounded-3xl bg-white p-6 sm:p-8 shadow-xl border border-slate-200">
-              <FejButton variant="white" icon="back" onClick={onHome} className="mb-4">
-                Inicio
-              </FejButton>
-
-              <h1 className="font-display text-3xl text-slate-900">
-                Panel del profesor
-              </h1>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Acceso exclusivo. Crea una clave de 4 a 8 dígitos. Los estudiantes no entran por aquí: ellos usan el código de la partida.
-              </p>
-
-              <div className="mt-3 rounded-xl p-3 text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 flex items-center gap-2">
-                <span>●</span>
-                <span>Conectado a Supabase (con respaldo local automático).</span>
-              </div>
-
-              <form onSubmit={handleAuthSubmit} className="mt-4 space-y-4">
-                <div>
-                  <label className="block text-sm font-extrabold text-slate-800">
-                    Clave del profesor
-                  </label>
-                  <input
-                    type="password"
-                    className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value)}
-                    placeholder="1234"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-extrabold text-slate-800">
-                    Confirmar clave (solo al crear)
-                  </label>
-                  <input
-                    type="password"
-                    className="mt-1 w-full rounded-xl border-2 border-slate-300 px-3 py-3 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                    value={confirmPin}
-                    onChange={(e) => setConfirmPin(e.target.value)}
-                    placeholder="1234"
-                    required
-                  />
-                </div>
-
-                <FejButton type="submit" variant="gold" className="w-full py-3.5 mt-2 shadow-md">
-                  Entrar / crear partida
-                </FejButton>
-              </form>
-            </div>
-          </div>
-        );
-      }
-
-      if (!match) {
-        return (
-          <div className="min-h-screen bg-slate-900 text-white flex items-center justify-center">
-            <p className="text-xl font-display">Cargando partida del aula…</p>
-          </div>
-        );
-      }
-
-      return (
-        <div className="min-h-screen bg-slate-200 text-slate-900 pb-16">
-          <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-900 text-white shadow-md no-print">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-              <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
-                  Finanzas en Juego · el reto de las matemáticas
-                </p>
-                <h1 className="font-display text-2xl leading-tight">Panel del profesor</h1>
-              </div>
-
-              <div className="ml-auto flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleNewMatch}
-                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-200 border border-slate-700 cursor-pointer"
-                >
-                  Nueva partida
-                </button>
-                <div className="rounded-2xl bg-amber-300 px-4 py-2 text-center text-slate-900 shadow">
-                  <p className="text-[10px] font-extrabold uppercase">Código</p>
-                  <p className="font-display text-3xl tracking-[0.3em] font-black">{match.code}</p>
-                </div>
-              </div>
-            </div>
-          </header>
-
-          <div className="mx-auto max-w-7xl space-y-4 p-4">
-            <div className="flex items-center justify-between text-xs text-slate-600 bg-white/60 px-3 py-1.5 rounded-xl border border-slate-300 no-print">
-              <span className="flex items-center gap-1.5 font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Aula conectada (Supabase + respaldo local activo)
-              </span>
-              <span className="text-slate-500 font-mono">
-                Código activo: <b>{match.code}</b>
-              </span>
-            </div>
-
-            <div className="rounded-2xl bg-white p-4 shadow-sm border border-slate-300/80 no-print">
-              <p className="text-xs font-extrabold uppercase text-teal-700">
-                Código y enlace para estudiantes
-              </p>
-              <p className="font-display text-3xl tracking-[0.2em] font-black text-slate-900 mt-0.5">
-                {match.code}
-              </p>
-              <p className="break-all font-mono text-xs text-slate-600 bg-slate-100 p-2 rounded-lg mt-1 select-all">
-                {`${window.location.href.split("#")[0]}#jugar/${match.code}`}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <FejButton className="text-xs py-2" variant="teal" onClick={copyShareLink}>
-                  {copiedLink ? "¡Enlace copiado al portapapeles!" : "Copiar enlace"}
-                </FejButton>
-                <a
-                  href={`#jugar/${match.code}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center rounded-2xl px-4 py-2 text-xs font-extrabold bg-amber-100 text-teal-950 border border-amber-300 hover:bg-amber-200 transition"
-                >
-                  Abrir vista estudiante en nueva pestaña ↗
-                </a>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 no-print">
-              <FejButton
-                variant="gold"
-                onClick={() => updateMatchState({ status: "en-curso", reviewAuthorized: false, showCorrectAnswers: false })}
-              >
-                Iniciar actividad
-              </FejButton>
-
-              <FejButton
-                variant="navy"
-                onClick={() => updateMatchState({ status: match.status === "pausada" ? "en-curso" : "pausada" })}
-              >
-                {match.status === "pausada" ? "Reanudar" : "Pausar"}
-              </FejButton>
-
-              <FejButton
-                variant="teal"
-                onClick={() =>
-                  updateMatchState({
-                    currentLevel: Math.min(5, match.currentLevel + 1),
-                    status: "en-curso",
-                    reviewAuthorized: false,
-                    showCorrectAnswers: false,
-                  })
-                }
-              >
-                Siguiente reto
-              </FejButton>
-
-              <FejButton
-                variant="white"
-                onClick={() =>
-                  updateMatchState({
-                    currentLevel: Math.max(1, match.currentLevel - 1),
-                    status: "en-curso",
-                    reviewAuthorized: false,
-                    showCorrectAnswers: false,
-                  })
-                }
-              >
-                Reto anterior
-              </FejButton>
-
-              <FejButton
-                variant="coral"
-                onClick={() => updateMatchState({ status: "en-revision", reviewAuthorized: true })}
-              >
-                Evaluar / revisión
-              </FejButton>
-
-              <FejButton
-                variant="white"
-                onClick={() => updateMatchState({ showCorrectAnswers: !match.showCorrectAnswers })}
-              >
-                {match.showCorrectAnswers ? "Ocultar respuestas correctas" : "Mostrar respuestas correctas"}
-              </FejButton>
-
-              <FejButton
-                variant="navy"
-                onClick={() => updateMatchState({ status: "finalizada" })}
-              >
-                Finalizar partida
-              </FejButton>
-
-              <FejButton
-                variant="white"
-                onClick={() => {
-                  sessionStorage.removeItem("fej-teacher-pin");
-                  onHome();
-                }}
-              >
-                Salir
-              </FejButton>
-            </div>
-
-            <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
-              <MetricCard k="Estado" v={match.status.toUpperCase()} />
-              <MetricCard k="Reto" v={`${match.currentLevel} / 5`} />
-              <MetricCard k="Estudiantes / Grupos" v={String(totalStudents)} />
-              <MetricCard k="Terminaron este reto" v={String(finishedCount)} />
-              <MetricCard k="Trabajando" v={String(workingCount)} />
-            </div>
-
-            <div className="rounded-2xl bg-white p-5 shadow-sm border border-slate-300">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                <h2 className="font-display text-xl text-teal-950">
-                  Reto actual ({match.currentLevel}/5): {currentChallenge.title}
-                </h2>
-                <label className="text-sm font-bold text-slate-700 flex items-center cursor-pointer no-print">
-                  <input
-                    type="checkbox"
-                    className="mr-2 w-4 h-4 accent-teal-600 rounded"
-                    checked={match.allowEditAfterSubmit}
-                    onChange={(e) => updateMatchState({ allowEditAfterSubmit: e.target.checked })}
-                  />
-                  Permitir corregir después de enviar
-                </label>
-              </div>
-
-              <p className="mt-3 text-sm text-slate-700 leading-relaxed">{currentChallenge.story}</p>
-              <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm font-bold text-teal-950 border border-slate-200">
-                {currentChallenge.prompt}
-              </p>
-
-              {match.showCorrectAnswers ? (
-                <div className="mt-3 rounded-xl bg-amber-50 p-4 text-sm border border-amber-200 text-teal-950 space-y-1">
-                  <p className="font-extrabold uppercase text-amber-900 text-xs">
-                    Clave (solo profesor / cuando autorice mostrarla)
-                  </p>
-                  <p>
-                    <b>Expresión:</b> <span className="font-mono">{currentChallenge.expectedExpression || "—"}</span>
-                  </p>
-                  <p>
-                    <b>Final:</b> <span className="font-mono">{currentChallenge.expectedFinal || "—"}</span>
-                  </p>
-                  <p className="mt-1 text-slate-700">{currentChallenge.explanation}</p>
-                </div>
-              ) : (
-                <p className="mt-2 text-xs text-slate-500 no-print">
-                  Los estudiantes no ven esta clave. Activa "Mostrar respuestas correctas" cuando decidas.
-                </p>
-              )}
-            </div>
-
-            <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
-              <div className="overflow-x-auto rounded-2xl bg-white shadow-sm border border-slate-300">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-600 border-b border-slate-200">
-                    <tr>
-                      <th className="p-3">Estudiante / Grupo</th>
-                      <th className="p-3">Estado</th>
-                      <th className="p-3">Expresión que escribió</th>
-                      <th className="p-3">Resultado que envió</th>
-                      <th className="p-3">Procedimiento</th>
-                      <th className="p-3">Eval.</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {match.students.length === 0 ? (
-                      <tr>
-                        <td className="p-6 text-center text-slate-500" colSpan={6}>
-                          Aún no hay estudiantes conectados. Dales el código <b>{match.code}</b> para unirse.
-                        </td>
-                      </tr>
-                    ) : (
-                      match.students.map((s) => {
-                        const ans = s.answers[match.currentLevel];
-                        const isSelected = selectedStudentId === s.id;
-                        const rubricTotal = ans?.rubric
-                          ? ans.rubric.algebra + ans.rubric.procedure + ans.rubric.interpret
-                          : null;
-
-                        return (
-                          <tr
-                            key={s.id}
-                            onClick={() => setSelectedStudentId(s.id)}
-                            className={`cursor-pointer transition-colors ${
-                              isSelected ? "bg-amber-100/70 font-semibold" : "hover:bg-slate-50"
-                            }`}
-                          >
-                            <td className="p-3">
-                              <div className="font-bold text-slate-900">{s.name}</div>
-                              <div className="text-xs text-slate-500">
-                                {s.members && s.members.length > 0 ? (
-                                  <span>5 roles cooperativos · {calcStudentProgress(s.answers)}% avance</span>
-                                ) : (
-                                  <span>{calcStudentProgress(s.answers)}% avance</span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="p-3 text-xs">
-                              {ans?.submittedAt ? (
-                                <span
-                                  className={`px-2 py-0.5 rounded-full font-bold ${
-                                    ans.status === "correcta"
-                                      ? "bg-emerald-100 text-emerald-800"
-                                      : ans.status === "incorrecta"
-                                      ? "bg-rose-100 text-rose-800"
-                                      : ans.status === "revision"
-                                      ? "bg-purple-100 text-purple-800"
-                                      : "bg-blue-100 text-blue-800"
-                                  }`}
-                                >
-                                  {ans.status}
-                                </span>
-                              ) : ans?.status === "guardada" ? (
-                                <span className="px-2 py-0.5 rounded-full font-bold bg-slate-100 text-slate-700">
-                                  borrador
-                                </span>
-                              ) : (
-                                <span className="text-slate-400">sin envío</span>
-                              )}
-                            </td>
-                            <td className="p-3 font-mono text-xs max-w-[140px] truncate">
-                              {ans?.expression || "—"}
-                            </td>
-                            <td className="p-3 font-mono text-xs font-bold">{ans?.final || "—"}</td>
-                            <td className="p-3 text-xs max-w-[200px] truncate text-slate-600">
-                              {ans?.procedure ? ans.procedure.slice(0, 100) : "—"}
-                            </td>
-                            <td className="p-3 font-bold text-xs text-amber-700">
-                              {rubricTotal !== null ? `${rubricTotal}/9` : "—"}
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <aside className="rounded-2xl bg-white p-5 shadow-sm border border-slate-300 space-y-3 no-print">
-                <h3 className="font-display text-lg text-teal-950 border-b border-slate-100 pb-2">
-                  Procedimiento del estudiante
-                </h3>
-
-                {selectedStudent ? (
-                  selectedStudentAnswer ? (
-                    <div className="space-y-3 text-sm">
-                      <div className="text-xs font-bold text-slate-600">
-                        Estudiante: <b className="text-slate-900">{selectedStudent.name}</b> · Intentos:{" "}
-                        {selectedStudentAnswer.attempts || 1}
-                      </div>
-
-                      <div>
-                        <span className="font-extrabold text-xs text-slate-700 uppercase tracking-wider block">
-                          1. Procedimiento Matemático
-                        </span>
-                        <pre className="mt-1 whitespace-pre-wrap rounded-xl bg-slate-50 p-2.5 text-xs text-slate-800 border border-slate-200 font-sans">
-                          {selectedStudentAnswer.procedure || "—"}
-                        </pre>
-                      </div>
-
-                      <div>
-                        <span className="font-extrabold text-xs text-slate-700 uppercase tracking-wider block">
-                          2. Expresión Algebraica
-                        </span>
-                        <p className="mt-0.5 font-mono text-sm font-bold text-indigo-950 bg-indigo-50/50 p-2 rounded-lg border border-indigo-100">
-                          {selectedStudentAnswer.expression || "—"}
-                        </p>
-                      </div>
-
-                      <div>
-                        <span className="font-extrabold text-xs text-slate-700 uppercase tracking-wider block">
-                          3. Resultado Final que Envió
-                        </span>
-                        <p className="mt-0.5 rounded-xl bg-amber-50 p-2.5 font-mono text-lg font-black text-amber-950 border border-amber-200">
-                          {selectedStudentAnswer.final || "—"}
-                        </p>
-                      </div>
-
-                      {selectedStudentAnswer.roleContributions &&
-                        Object.keys(selectedStudentAnswer.roleContributions).length > 0 && (
-                          <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-                            <span className="font-bold text-[11px] text-slate-700 uppercase block mb-1">
-                              Aportes de los 5 Roles del Equipo:
-                            </span>
-                            <div className="space-y-1 text-xs">
-                              {Object.entries(selectedStudentAnswer.roleContributions).map(([rKey, text]) => (
-                                <div key={rKey}>
-                                  <b className="capitalize text-slate-800">{rKey}:</b>{" "}
-                                  {text || "Participó en el debate"}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        <FejButton
-                          variant="teal"
-                          className="!px-3 !py-1 text-xs"
-                          onClick={() => handleGradeStudent("correcta")}
-                        >
-                          Correcta
-                        </FejButton>
-                        <FejButton
-                          variant="coral"
-                          className="!px-3 !py-1 text-xs"
-                          onClick={() => handleGradeStudent("incorrecta")}
-                        >
-                          Incorrecta
-                        </FejButton>
-                        <FejButton
-                          variant="white"
-                          className="!px-3 !py-1 text-xs"
-                          onClick={() => handleGradeStudent("revision")}
-                        >
-                          Requiere revisión
-                        </FejButton>
-                      </div>
-
-                      <div className="pt-2 border-t border-slate-200 space-y-2">
-                        <p className="font-extrabold text-xs uppercase text-slate-700">
-                          Rúbrica (0 a 3) · el estudiante la verá
-                        </p>
-
-                        {[
-                          { key: "algebra", label: "Monomios y operaciones" },
-                          { key: "procedure", label: "Procedimiento" },
-                          { key: "interpret", label: "Interpretación financiera" },
-                        ].map((item) => (
-                          <label key={item.key} className="flex items-center justify-between text-xs text-slate-700">
-                            <span>{item.label}</span>
-                            <input
-                              type="number"
-                              min={0}
-                              max={3}
-                              value={rubric[item.key]}
-                              onChange={(e) =>
-                                setRubric({
-                                  ...rubric,
-                                  [item.key]: Math.max(0, Math.min(3, parseInt(e.target.value, 10) || 0)),
-                                })
-                              }
-                              className="w-14 rounded-lg border border-slate-300 px-2 py-1 text-center font-bold"
-                            />
-                          </label>
-                        ))}
-
-                        <textarea
-                          rows={2}
-                          value={teacherNote}
-                          onChange={(e) => setTeacherNote(e.target.value)}
-                          placeholder="Observación o retroalimentación pedagógica..."
-                          className="w-full rounded-xl border border-slate-300 p-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
-                        />
-
-                        <FejButton
-                          variant="gold"
-                          className="w-full text-xs py-2.5 shadow"
-                          onClick={() =>
-                            handleGradeStudent(
-                              selectedStudentAnswer.status === "correcta" ||
-                                selectedStudentAnswer.status === "incorrecta"
-                                ? selectedStudentAnswer.status
-                                : "revision"
-                            )
-                          }
-                        >
-                          Guardar y enviar evaluación al estudiante
-                        </FejButton>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-sm text-slate-500 py-4 italic">
-                      Este estudiante todavía no escribe nada en este reto.
-                    </p>
-                  )
-                ) : (
-                  <p className="text-sm text-slate-500 py-4 italic">
-                    Selecciona un estudiante o grupo de la tabla para ver su procedimiento y evaluarlo.
-                  </p>
-                )}
-              </aside>
-            </div>
-
-            <div className="rounded-2xl bg-white p-5 shadow-sm border border-slate-300 space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-2xl text-teal-950">Informe final del grupo</h2>
-                <FejButton
-                  variant="white"
-                  className="text-xs !py-1.5 no-print"
-                  onClick={() => window.print()}
-                >
-                  Imprimir informe
-                </FejButton>
-              </div>
-              <p className="text-xs text-slate-500">
-                Resumen consolidado de desempeño del aula (no se proyecta en la vista de los estudiantes).
-              </p>
-
-              <ul className="text-xs text-slate-600 list-disc list-inside space-y-1">
-                <li>Participantes / Grupos: {match.students.length}</li>
-                <li>Retos del juego: {OFFICIAL_CHALLENGES.length}</li>
-                <li>
-                  Dificultades frecuentes identificadas: expresiones mal agrupadas, no simplificar monomios semejantes, olvidar restar el gasto variable.
-                </li>
-              </ul>
-
-              <div className="overflow-x-auto pt-2">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-slate-700">
-                      <th className="p-2.5">Nombre</th>
-                      <th className="p-2.5">Avance</th>
-                      <th className="p-2.5">Bien</th>
-                      <th className="p-2.5">Mal</th>
-                      <th className="p-2.5">Revisión</th>
-                      <th className="p-2.5">Puntos</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {match.students.map((s) => {
-                      const answers = Object.values(s.answers || {});
-                      const ok = answers.filter((a) => a.status === "correcta").length;
-                      const bad = answers.filter((a) => a.status === "incorrecta").length;
-                      const rev = answers.filter((a) => a.status === "revision").length;
-                      const score = calcStudentScore(s.answers);
-                      const progress = calcStudentProgress(s.answers);
-
-                      return (
-                        <tr key={s.id} className="hover:bg-slate-50">
-                          <td className="p-2.5 font-bold text-slate-900">{s.name}</td>
-                          <td className="p-2.5">{progress}%</td>
-                          <td className="p-2.5 text-emerald-700 font-bold">{ok}</td>
-                          <td className="p-2.5 text-rose-700 font-bold">{bad}</td>
-                          <td className="p-2.5 text-purple-700 font-bold">{rev}</td>
-                          <td className="p-2.5 font-black text-amber-700">{score} pts</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // =========================================================================
-    // MAIN APP ROUTER
-    // =========================================================================
-    function App() {
-      const parseHash = () => {
-        const hash = window.location.hash.toLowerCase();
-        if (hash.startsWith("#profesor")) {
-          return { role: "teacher" };
-        }
-        if (hash.startsWith("#jugar")) {
-          const parts = hash.split("/");
-          return { role: "student", code: (parts[1] || "").toUpperCase() };
-        }
-        return { role: "home" };
-      };
-
-      const [route, setRoute] = useState(parseHash);
-
-      useEffect(() => {
-        const handleHashChange = () => setRoute(parseHash());
-        window.addEventListener("hashchange", handleHashChange);
-        return () => window.removeEventListener("hashchange", handleHashChange);
-      }, []);
-
-      const navigate = (role, code = "") => {
-        if (role === "teacher") {
-          window.location.hash = "profesor";
-          setRoute({ role: "teacher" });
-        } else if (role === "student") {
-          window.location.hash = code ? `jugar/${code}` : "jugar";
-          setRoute({ role: "student", code });
-        } else {
-          window.location.hash = "";
-          setRoute({ role: "home" });
-        }
-      };
-
-      if (route.role === "teacher") {
-        return <TeacherView onHome={() => navigate("home")} />;
-      }
-
-      if (route.role === "student") {
-        return <StudentView onHome={() => navigate("home")} initialCode={route.code} />;
-      }
-
-      return <HomeView onSelectRole={(r) => navigate(r)} />;
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<App />);
-  </script>
+<body>
+
+<!-- INICIO -->
+<main id="home">
+  <section class="hero">
+    <h1>Finanzas<br>en <span>Juego</span></h1>
+    <p>El reto de las matemáticas: resuelve situaciones reales de dinero, ahorro y presupuesto.</p>
+    <div class="moves"><b>Leer</b><b>Representar</b><b>Resolver</b><b>Justificar</b></div>
+    <div class="choose">
+      <button class="big stu" id="openS">Soy estudiante<small>Entrar con el código de aula</small></button>
+      <button class="big tea" id="openT">Soy profesor<small>Crear o controlar la partida</small></button>
+    </div>
+    <div class="coins" aria-hidden="true"></div>
+  </section>
+  <dialog id="dS" aria-labelledby="dSt">
+  <button class="x" data-close aria-label="Cerrar">✕</button>
+  <h2 id="dSt">Entrar a jugar</h2><p>Un computador por grupo. Pide el código a tu profesor.</p>
+  <label for="jcode">Código de aula</label><input id="jcode" maxlength="5" autocomplete="off" placeholder="Ej: K7M2P">
+  <label for="jgroup">Nombre del grupo</label><input id="jgroup" maxlength="40" placeholder="Ej: Los Ahorradores">
+  <label for="jmem">Integrantes (opcional)</label><input id="jmem" maxlength="150" placeholder="Nombres separados por coma">
+  <div class="msg err hide" id="jerr"></div>
+  <p style="margin-top:18px"><button class="btn" id="bjoin">Entrar al aula</button></p>
+</dialog>
+<dialog id="dT" aria-labelledby="dTt">
+  <button class="x" data-close aria-label="Cerrar">✕</button>
+  <h2 id="dTt">Panel del profesor</h2><p>Crea una partida nueva o vuelve a una existente.</p>
+  <label for="tpin">PIN del profesor</label><input id="tpin" type="password" autocomplete="off">
+  <label for="tcode">Código de aula (solo si ya tienes una)</label><input id="tcode" maxlength="5" autocomplete="off">
+  <label for="ttitle">Nombre de la partida (al crear)</label><input id="ttitle" value="Séptimo grado" maxlength="60">
+  <div class="msg err hide" id="terr"></div>
+  <div class="row" style="margin-top:18px"><button class="btn alt" id="bent">Entrar al panel</button><button class="btn go" id="bcreate">Crear partida</button></div>
+</dialog>
+</main>
+
+<!-- ESTUDIANTE -->
+<main id="student" class="hide">
+  <aside class="rail">
+    <h3 id="sgroup"></h3><small id="scode"></small>
+    <ol class="path" id="path"></ol>
+    <button class="link" id="sexit" style="color:#a7b3d6;margin-top:auto;text-align:left">Salir</button>
+  </aside>
+  <section class="main">
+    <div class="strip" id="strip"></div>
+    <div class="panel" id="panel"></div>
+  </section>
+</main>
+
+<!-- DOCENTE -->
+<main id="teacher" class="hide">
+  <header class="bar">
+    <div class="codebox"><small>CÓDIGO DE AULA</small><b id="tcodeshow"></b></div>
+    <div class="grow"><h2 id="ttitleshow"></h2><span id="tstate"></span></div>
+    <button class="btn" id="bnext">Iniciar reto 1</button>
+    <button class="btn alt" id="bfin">Finalizar</button>
+    <button class="btn alt" id="btexit">Salir</button>
+  </header>
+  <div class="board" id="board"></div>
+</main>
+
+<script>
+/* ====== CONFIGURA AQUÍ TU PROYECTO DE SUPABASE ====== */
+const SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
+const SUPABASE_ANON_KEY = "TU_ANON_KEY";
+/* ==================================================== */
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n, u) => u === '$' ? '$' + Number(n).toLocaleString('es-CO') : n + ' ' + u;
+const STEPS = [['Leer','Entiende la situación'],['Representar','Ordena los datos'],['Resolver','Haz las operaciones'],['Justificar','Explica tu respuesta']];
+async function rpc(n, a) { const { data, error } = await sb.rpc(n, a); if (error) throw new Error(error.message); return data; }
+function show(id) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); ['home','student','teacher'].forEach(v => $(v).classList.toggle('hide', v !== id)); }
+function err(el, e) { el.textContent = e.message || e; el.classList.remove('hide'); }
+
+const S = { code:'', pin:'', sid:'', chs:[], st:{status:'waiting',current_challenge:0}, mine:{}, cur:0, step:0, draft:{}, timer:null, open:new Set(), res:[] };
+
+/* ---------- PORTADA ---------- */
+$('openS').onclick = () => $('dS').showModal();
+$('openT').onclick = () => $('dT').showModal();
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+/* ---------- ESTUDIANTE ---------- */
+$('bjoin').onclick = async () => {
+  $('jerr').classList.add('hide');
+  try {
+    S.code = $('jcode').value.trim().toUpperCase();
+    const r = await rpc('join_session', { p_code:S.code, p_group:$('jgroup').value, p_members:$('jmem').value });
+    S.sid = r.student_id; localStorage.setItem('fej', JSON.stringify({code:S.code, sid:S.sid, g:$('jgroup').value}));
+    await startStudent($('jgroup').value);
+  } catch (e) { err($('jerr'), e); }
+};
+async function startStudent(group) {
+  const { data, error } = await sb.from('challenges').select('id,position,title,scenario,question,unit,points').order('position');
+  if (error) throw error; S.chs = data; S.cur = 0; S.step = 0;
+  $('sgroup').textContent = group; $('scode').textContent = 'Aula ' + S.code;
+  show('student'); await pollStudent(true); clearInterval(S.timer); S.timer = setInterval(() => pollStudent(false), 5000);
+}
+async function pollStudent(first) {
+  try {
+    const [st, ans] = await Promise.all([rpc('get_session_state', {p_code:S.code}), rpc('get_my_answers', {p_student:S.sid})]);
+    const changed = st.status !== S.st.status || st.current_challenge !== S.st.current_challenge;
+    S.st = st; S.mine = Object.fromEntries(ans.map(a => [a.position, a]));
+    renderStrip(); renderPath(); if (first || changed) renderPanel();
+  } catch (e) { console.error(e); }
+}
+const open_ = c => S.st.status === 'active' && c.position <= S.st.current_challenge;
+function renderStrip() {
+  $('strip').innerHTML = S.chs.map((c, i) => `<button class="chip ${i===S.cur?'on':''} ${S.mine[c.position]?.is_correct?'ok':''}" ${open_(c)?'':'disabled'} data-i="${i}" aria-label="Reto ${c.position}">${S.mine[c.position]?.is_correct?'✓':c.position}</button>`).join('');
+  $('strip').querySelectorAll('.chip').forEach(b => b.onclick = () => { S.cur = +b.dataset.i; S.step = 0; renderStrip(); renderPath(); renderPanel(); });
+}
+function renderPath() {
+  $('path').innerHTML = STEPS.map((s, i) => `<li class="${i===S.step?'on':''} ${i<S.step?'done':''}" data-s="${i}">${s[0]}<em>${s[1]}</em></li>`).join('');
+  $('path').querySelectorAll('li').forEach(li => li.onclick = () => { saveDraft(); S.step = +li.dataset.s; renderPath(); renderPanel(); });
+}
+function dr() { const c = S.chs[S.cur]; return S.draft[c.id] ??= {rep:'',proc:'',res:'',just:''}; }
+function saveDraft() { const d = dr(); [['rep','f_rep'],['proc','f_proc'],['res','f_res'],['just','f_just']].forEach(([k,id]) => { if ($(id)) d[k] = $(id).value; }); }
+function renderPanel() {
+  const c = S.chs[S.cur], P = $('panel'), d = dr(), m = S.mine[c.position];
+  if (S.st.status === 'finished') { P.innerHTML = '<div class="wait"><h2>¡Partida terminada!</h2><p>Tu docente cerró el juego. Gracias por participar.</p></div>'; return; }
+  if (!open_(c)) { P.innerHTML = '<div class="wait"><h2>Esperando al docente…</h2><p>Este reto se abrirá cuando tu docente lo habilite.</p></div>'; return; }
+  const head = `<h2>${esc(c.title)}</h2><small>${c.points} monedas · ${STEPS[S.step][0]}</small>`;
+  const locked = m?.is_correct;
+  let body = '';
+  if (S.step === 0) body = `<div class="scenario">${esc(c.scenario)}</div><p class="ask">${esc(c.question)}</p><p>Léelo en grupo y asegúrate de que todos entienden qué se pregunta.</p>`;
+  if (S.step === 1) body = `<label for="f_rep">¿Qué datos tienes y qué te piden? Ordénalos.</label><textarea id="f_rep" ${locked?'disabled':''} placeholder="Datos: …&#10;Pregunta: …">${esc(d.rep)}</textarea>`;
+  if (S.step === 2) body = `<label for="f_proc">Escribe tu procedimiento paso a paso</label><textarea id="f_proc" ${locked?'disabled':''} placeholder="Ej: 45.000 − 18.000 = …">${esc(d.proc)}</textarea><label for="f_res">Resultado final (${esc(c.unit==='$'?'en pesos, solo números':c.unit)})</label><input id="f_res" type="number" step="any" ${locked?'disabled':''} value="${esc(d.res)}">`;
+  if (S.step === 3) body = `<label for="f_just">¿Cómo sabes que tu respuesta es correcta?</label><textarea id="f_just" ${locked?'disabled':''} placeholder="Explica por qué elegiste esas operaciones…">${esc(d.just)}</textarea><div id="fb"></div>`;
+  if (locked) body += `<div class="msg ok">¡Respuesta correcta! Ya está calificada y bloqueada.</div>`;
+  P.innerHTML = head + body + `<div class="nav"><button class="btn alt" id="bprev" ${S.step===0?'disabled':''}>Atrás</button>${S.step<3?'<button class="btn" id="bnx">Siguiente</button>':`<button class="btn go" id="bsend" ${locked?'disabled':''}>Enviar respuesta</button>`}</div>`;
+  $('bprev').onclick = () => { saveDraft(); S.step--; renderPath(); renderPanel(); };
+  if ($('bnx')) $('bnx').onclick = () => { saveDraft(); S.step++; renderPath(); renderPanel(); };
+  if ($('bsend')) $('bsend').onclick = sendAnswer;
+}
+async function sendAnswer() {
+  saveDraft(); const c = S.chs[S.cur], d = dr(), fb = $('fb');
+  if (!d.rep.trim() || !d.proc.trim() || d.res === '' || !d.just.trim()) { fb.innerHTML = '<div class="msg err">Completa Representar, Resolver y Justificar antes de enviar.</div>'; return; }
+  try {
+    const r = await rpc('submit_answer', { p_student:S.sid, p_challenge:c.id, p_represent:d.rep, p_procedure:d.proc, p_result:Number(d.res), p_justification:d.just });
+    await pollStudent(false);
+    if (r.is_correct) renderPanel(); else $('fb').innerHTML = '<div class="msg err">Todavía no coincide. Revisa tus operaciones y vuelve a intentarlo.</div>';
+  } catch (e) { fb.innerHTML = `<div class="msg err">${esc(e.message)}</div>`; }
+}
+$('sexit').onclick = () => { clearInterval(S.timer); localStorage.removeItem('fej'); show('home'); };
+
+/* ---------- DOCENTE ---------- */
+$('bcreate').onclick = async () => {
+  $('terr').classList.add('hide');
+  try { const r = await rpc('create_game_session', { p_title:$('ttitle').value, p_pin:$('tpin').value }); S.code = r.code; S.pin = $('tpin').value; await startTeacher(); }
+  catch (e) { err($('terr'), e); }
+};
+$('bent').onclick = async () => {
+  $('terr').classList.add('hide');
+  try { S.code = $('tcode').value.trim().toUpperCase(); S.pin = $('tpin').value; await startTeacher(); }
+  catch (e) { err($('terr'), e); }
+};
+async function startTeacher() {
+  const r = await rpc('teacher_login', { p_code:S.code, p_pin:S.pin });
+  S.st = r; $('tcodeshow').textContent = r.code; $('ttitleshow').textContent = r.title; show('teacher');
+  await pollTeacher(); clearInterval(S.timer); S.timer = setInterval(pollTeacher, 5000);
+}
+function renderBar() {
+  const n = S.st.current_challenge, total = 4;
+  $('tstate').textContent = { waiting:'En espera', active:'Reto ' + n + ' en juego', finished:'Terminada' }[S.st.status];
+  $('bnext').textContent = S.st.status === 'waiting' ? 'Iniciar reto 1' : 'Habilitar reto ' + (n + 1);
+  $('bnext').disabled = S.st.status === 'finished' || n >= total;
+}
+async function pollTeacher() {
+  try { S.res = await rpc('teacher_get_results', { p_code:S.code, p_pin:S.pin }); const s = await rpc('teacher_login', { p_code:S.code, p_pin:S.pin }); S.st = s; renderBar(); renderBoard(); }
+  catch (e) { console.error(e); }
+}
+function renderBoard() {
+  if (document.activeElement?.closest('.ans')) return;
+  $('board').innerHTML = S.res.length ? S.res.map(g => `
+    <article class="gcard"><h3>${esc(g.group_name)}</h3><small>${esc(g.members || 'Sin integrantes')}</small>
+      <div class="dots">${[1,2,3,4].map(i => `<i class="${i<=g.progress?'f':''}"></i>`).join('')}</div>
+      <div class="row" style="align-items:center"><span class="score">${g.score} monedas</span><button class="btn alt" data-g="${g.id}" style="flex:0 0 auto">${S.open.has(g.id)?'Ocultar':'Ver respuestas'}</button></div>
+      ${S.open.has(g.id) ? g.answers.map(a => `<div class="ans"><b>Reto ${a.position}: ${esc(a.title)}</b> ${a.is_correct?'✓':'✗'} (${a.attempts} intento${a.attempts>1?'s':''})
+        <p><b>Datos:</b> ${esc(a.represent)}</p><p><b>Procedimiento:</b> ${esc(a.procedure)}</p><p><b>Resultado:</b> ${esc(a.result)}</p><p><b>Justificación:</b> ${esc(a.justification)}</p>
+        <div class="grade"><input type="number" min="0" max="20" id="gs${a.id}" value="${a.teacher_score ?? ''}" aria-label="Puntaje"><button class="btn" data-a="${a.id}" style="padding:.3em 1em">Calificar</button></div></div>`).join('') || '<div class="ans">Aún sin respuestas.</div>' : ''}
+    </article>`).join('') : '<p class="wait" style="grid-column:1/-1">Aún no hay grupos. Comparte el código de aula con los estudiantes.</p>';
+  $('board').querySelectorAll('[data-g]').forEach(b => b.onclick = () => { S.open.has(b.dataset.g) ? S.open.delete(b.dataset.g) : S.open.add(b.dataset.g); renderBoard(); });
+  $('board').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    try { await rpc('teacher_grade_answer', { p_code:S.code, p_pin:S.pin, p_answer:b.dataset.a, p_score:Number($('gs' + b.dataset.a).value || 0) }); pollTeacher(); } catch (e) { alert(e.message); }
+  });
+}
+$('bnext').onclick = async () => { await rpc('teacher_set_state', { p_code:S.code, p_pin:S.pin, p_status:'active', p_challenge:S.st.current_challenge + 1 }); pollTeacher(); };
+$('bfin').onclick = async () => { if (confirm('¿Finalizar la partida para todos los grupos?')) { await rpc('teacher_set_state', { p_code:S.code, p_pin:S.pin, p_status:'finished', p_challenge:S.st.current_challenge }); pollTeacher(); } };
+$('btexit').onclick = () => { clearInterval(S.timer); S.pin = ''; show('home'); };
+
+/* Reconectar estudiante tras recargar */
+(async () => { try { const x = JSON.parse(localStorage.getItem('fej') || 'null'); if (x) { S.code = x.code; S.sid = x.sid; await startStudent(x.g); } } catch { localStorage.removeItem('fej'); } })();
+</script>
 </body>
 </html>
